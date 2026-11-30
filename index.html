@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ولك بمثل</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#05201f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="ادعُ لأخيك بظهر الغيب، والمَلَك يقول لك: ولك بمثل">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, reverent, warm — a lit prayer between strangers.
+   IDEA: the earth at night, where every dua is a thread of light from one city to another.
+   PICTURE: a night map of the ummah; turquoise cities, gold lamps for requests, arcs of light.
+   COLOUR and TYPE: deep teal night, turquoise-green lead, mint light, one gold accent; Amiri for revelation, Noto Kufi Arabic for UI.
+   LAYOUT: map band first, the big "pray for a brother" action under it, then calm single-column views. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef7f4,#061a19);--ink:light-dark(#0b2a28,#e2f4f0);--mute:light-dark(#4d6b67,#94b9b3);
+--card:light-dark(#ffffff,#0c2725);--line:light-dark(#d3e8e3,#1a3d3a);
+--tq:#12a594;--tqd:light-dark(#0b6f64,#5fd6c1);--mint:#7de8cf;--gold:#e9b949;--night:#05201f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Kufi Arabic",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.q{font-family:Amiri,serif;font-size:22px;line-height:1.9;direction:rtl;text-align:start}
+.en{color:var(--mute);font-size:15px}
+.src{font-size:13px;color:var(--mute)}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(8px);color:#e2f4f0;border-bottom:1px solid #12403c}
+.hd{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;margin-inline-end:auto}
+.brand b{font-family:Amiri,serif;font-size:26px;font-weight:700;color:var(--mint)}
+.brand small{font-size:13px;color:#94b9b3;font-weight:400}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,14px) 8px}
+nav a{flex:none;color:#b9d9d3;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav a.on{background:var(--tq);color:#03201d;font-weight:600}
+nav a .badge{background:var(--gold);color:#2a1d00;border-radius:999px;font-size:12px;padding:0 7px;line-height:20px}
+.lang{background:transparent;border:1px solid #2b5c57;border-radius:999px;padding:6px 14px;min-height:40px;color:#e2f4f0}
+.mapband{background:radial-gradient(120% 90% at 50% 0%,#0c3b38,#041615 70%);color:#e2f4f0;padding:14px 0 0}
+.stats{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;padding:4px 16px 8px;font-size:15px;color:#b9d9d3}
+.stats strong{color:var(--mint);font-size:20px;font-variant-numeric:tabular-nums}
+.mtool{display:flex;justify-content:center;padding:2px 16px 6px}
+.tg{display:flex;gap:4px;background:#0a2e2c;border:1px solid #17504b;border-radius:999px;padding:4px}
+.tg button{border:0;background:transparent;color:#b9d9d3;border-radius:999px;padding:6px 14px;min-height:40px;font-size:15px}
+.tg button.on{background:var(--tq);color:#03201d;font-weight:600}
+.stage{position:relative;max-width:1100px;margin:0 auto;padding:0 6px}
+#mc{position:absolute;top:0;pointer-events:none;z-index:0}
+#map{position:relative;z-index:1;display:block;width:100%;height:auto;touch-action:none;direction:ltr;margin:0 auto;-webkit-tap-highlight-color:transparent}
+#map.gl{max-width:min(600px,100%);cursor:grab}
+.zb{position:absolute;inset-inline-end:14px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zb button{width:44px;height:44px;border-radius:12px;border:1px solid #17504b;background:#0a2e2cdd;color:#e2f4f0;font-size:22px;font-weight:600}
+.hint{text-align:center;color:#94b9b3;font-size:13px;margin:6px 16px 0}
+.sphere{fill:url(#oc);stroke:#1d6a63;stroke-width:.8}
+.land{fill:#0f5a53;stroke:#1f8075;stroke-width:.35}
+.land.ps{stroke:#0f5a53;stroke-width:.6}
+.lbl{font:600 12px "Noto Kufi Arabic",sans-serif;fill:#d9f7f0;text-anchor:middle;paint-order:stroke;stroke:#032a27;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.clbl{font:500 11px "Noto Kufi Arabic",sans-serif;fill:#9ff3de;paint-order:stroke;stroke:#032a27;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.grat{stroke:#0d4542;stroke-width:.4;fill:none}
+.city{fill:#9ff3de;filter:url(#glw)}
+.halo{fill:var(--mint);opacity:.12}
+.req{fill:var(--gold)}
+.reqp{fill:none;stroke:var(--gold);stroke-width:1.4;animation:pulse 2.4s infinite;transform-box:fill-box;transform-origin:center}
+.me{fill:#fff}
+.hit{fill:transparent;cursor:pointer}
+.arc{fill:none;stroke:#cffaee;stroke-width:1.6;stroke-opacity:.9;stroke-linecap:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw 2.2s ease-out forwards}
+.arc.mine{stroke:#fff;stroke-width:2.4}
+@keyframes draw{60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.arc,.reqp{animation:none}.arc{stroke-dashoffset:0;opacity:.5}}
+.botnote{text-align:center;font-size:13px;color:#94b9b3;padding:0 16px 4px}
+.tagb{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-inline-start:6px;color:var(--mute)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:13px;color:#94b9b3;padding:8px 16px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:14px 16px 22px}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:600;background:var(--tq);color:#03201d}
+.btn.big{font-size:18px;padding:14px 28px;box-shadow:0 8px 30px -8px #12a59499}
+.btn.gold{background:var(--gold);color:#2a1d00}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.mapband .btn.ghost{border-color:#2b5c57;color:#e2f4f0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+h1,h2{line-height:1.2;text-wrap:balance;margin:0 0 6px}
+h1{font-size:clamp(26px,4vw,34px)}h2{font-size:22px}
+.lead{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;min-height:40px;font-size:15px}
+.chip.on{background:var(--tq);border-color:var(--tq);color:#03201d;font-weight:600}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(90deg,#0b6f64,#12a594);color:#fff;border-radius:18px;padding:14px 18px;margin-bottom:14px}
+.banner.warm{background:linear-gradient(90deg,#7a4b1c,#c27a2c)}
+.banner p{margin:0}
+.banner .btn{background:#fff;color:#0b3b36}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tile b{display:block;font-size:clamp(26px,5vw,34px);color:var(--tqd);font-variant-numeric:tabular-nums;line-height:1.2}
+.tile span{font-size:14px;color:var(--mute)}
+.juz{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:12px 0}
+.juz button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-variant-numeric:tabular-nums}
+.juz .taken{background:color-mix(in srgb,var(--tq) 25%,var(--card));color:var(--tqd)}
+.juz .done{background:var(--tq);color:#03201d}
+.juz .mine{outline:3px solid var(--gold)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--tq);border-radius:99px}
+.share{background:radial-gradient(120% 120% at 80% 0%,#12a594,#073b37 70%);color:#fff;border-radius:22px;padding:26px;text-align:center}
+.share .n{font-size:clamp(40px,9vw,60px);font-weight:600;line-height:1.1;color:var(--mint)}
+.share .h{font-family:Amiri,serif;font-size:20px;margin-top:10px}
+label.f{display:block;margin:12px 0 4px;font-weight:500}
+select,input[type=text]{width:100%;padding:10px 12px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sw input{width:22px;height:22px;accent-color:var(--tq);flex:none}
+.ov{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov.open{display:flex}
+.sheet{background:var(--bg);width:min(680px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px max(4vw,16px) 24px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
+.items{display:grid;gap:10px;margin:10px 0 16px}
+.item{text-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;width:100%}
+.item.on{border-color:var(--tq);box-shadow:0 0 0 2px var(--tq)}
+.item .q{font-size:20px}
+.toast{position:fixed;bottom:18px;inset-inline:16px;margin:auto;max-width:520px;background:#073b37;color:#fff;border:1px solid #12a594;border-radius:16px;padding:14px 18px;z-index:60;transform:translateY(140%);transition:transform .35s}
+.toast.show{transform:none}
+.toast b{color:var(--mint);font-family:Amiri,serif;font-size:20px;display:block}
+.panel{max-width:860px;margin:0 auto;padding:0 16px 18px}
+.panel .card{background:#0a2e2c;border-color:#17504b;color:#e2f4f0}
+.panel .en,.panel .src{color:#94b9b3}
+.demo{font-size:13px;color:var(--mute);text-align:center;margin-top:24px}
+.reqline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #17504b}
+.reqline:first-of-type{border-top:0}
+.rules li{margin:6px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand"><b data-t="name">ولك بمثل</b><small data-t="tag">دعوة بظهر الغيب</small></div>
+    <button class="lang" id="langBtn">English</button>
+  </div>
+  <nav id="nav">
+    <a href="#map" data-v="map" data-t="nMap">الخريطة</a>
+    <a href="#inbox" data-v="inbox"><span data-t="nInbox">وصلني</span><span class="badge" id="inBadge" hidden></span></a>
+    <a href="#request" data-v="request" data-t="nReq">اطلب دعاء</a>
+    <a href="#khatma" data-v="khatma" data-t="nKh">الختمة</a>
+    <a href="#impact" data-v="impact" data-t="nImp">أثري</a>
+    <a href="#prefs" data-v="prefs" data-t="nPref">الإعدادات</a>
+  </nav>
+</header>
+
+<section class="mapband" id="mapBand">
+  <div class="stats"><span><strong id="sToday">0</strong> <span data-t="sToday">دعاء اتبعت النهارده</span></span><span><strong id="sCountries">0</strong> <span data-t="sCountries">دولة</span></span></div>
+  <div class="mtool"><div class="tg" id="modeTg"><button class="on" data-m="flat" data-t="mFlat">خريطة مسطحة</button><button data-m="globe" data-t="mGlobe">كرة أرضية</button></div></div>
+  <div class="stage" id="stage"><canvas id="mc" aria-hidden="true"></canvas><svg id="map" role="img" aria-label="world map"></svg><div class="zb" id="zbox"><button id="zin" aria-label="zoom in">+</button><button id="zout" aria-label="zoom out">−</button></div></div>
+  <p class="hint" id="zHint" data-t="zHint">قرّب بصباعين أو بزرار + عشان تشوف أسماء الدول والمدن</p>
+  <div class="legend"><span><i style="background:var(--mint)"></i><span data-t="lgCity">مسلمين في المدينة</span></span><span><i style="background:var(--gold)"></i><span data-t="lgReq">طالب دعاء</span></span><span><i style="background:#fff"></i><span data-t="lgMe">إنت</span></span></div>
+  <div class="cta"><button class="btn big" id="randBtn" data-t="rand">ادعُ لأخ عشوائي</button><button class="btn gold" id="reqBtn" data-t="askBtn">اطلب دعاء</button></div>
+  <div class="panel" id="cityPanel" hidden></div>
+</section>
+
+<main>
+  <section data-view="map">
+    <div id="banners"></div>
+    <div class="card">
+      <h2 data-t="howT">إزاي بيشتغل؟</h2>
+      <p class="q">«ما من عبدٍ مسلمٍ يدعو لأخيه بظهر الغيب إلا قال المَلَك: ولك بمثل»</p>
+      <p class="src" data-t="hadithSrc">رواه مسلم</p>
+      <ol class="rules">
+        <li data-t="r1">تختار أخ عشوائي، أو تدوس على أي مدينة في الخريطة.</li>
+        <li data-t="r2">تختار آية أو دعاء أو ذكر أو تحية من مكتبة مراجَعة. مفيش كتابة حرة خالص.</li>
+        <li data-t="r3">مفيش أسماء ولا صور ولا محادثات. الرد بكلمات ثابتة زي «آمين» و«ولك بمثل».</li>
+        <li data-t="r4">مكانك بيظهر بالمدينة بس، والمدن الصغيرة بتظهر بالدولة، وتقدر تخفي بلدك خالص.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section data-view="inbox" hidden>
+    <h1 data-t="inT">الدعوات اللي وصلتك</h1>
+    <p class="lead" data-t="inL">ناس متعرفهاش دعتلك من غير ما تعرفك. رد عليهم بكلمة طيبة.</p>
+    <div id="inList"></div>
+  </section>
+
+  <section data-view="request" hidden>
+    <h1 data-t="rqT">اطلب دعاء من المسلمين</h1>
+    <p class="lead" data-t="rqL">مكانك هينوّر دهبي على الخريطة ٧ أيام، وأي حد يدوس عليه يدعيلك بالدعاء المأثور.</p>
+    <div id="rqBox"></div>
+  </section>
+
+  <section data-view="khatma" hidden>
+    <h1 data-t="khT">ختمة جماعية</h1>
+    <p class="lead" data-t="khL">كل واحد ياخد جزء، والختمة بتكمل من كل حتة في العالم.</p>
+    <div id="khBox"></div>
+  </section>
+
+  <section data-view="impact" hidden>
+    <h1 data-t="imT">أثرك</h1>
+    <p class="lead" data-t="imL">كل دعوة بعتها، المَلَك قال لك فيها: ولك بمثل.</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="share" id="shareCard"></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="copyBtn" data-t="copy">انسخ الكلام للمشاركة</button></div>
+  </section>
+
+  <section data-view="prefs" hidden>
+    <h1 data-t="pT">الإعدادات</h1>
+    <div class="card">
+      <label class="f" for="pCity" data-t="pCity">مدينتك</label><select id="pCity"></select>
+      <label class="f" for="pGender" data-t="pGender">إنت</label>
+      <select id="pGender"><option value="m" data-t="male">أخ</option><option value="f" data-t="female">أخت</option></select>
+      <div class="sw" style="margin-top:14px"><div><b data-t="pHide">اخفِ بلدي من الخريطة</b><div class="en" data-t="pHideD">بتستقبل الدعوات عادي، بس مكانك مش بيظهر لحد.</div></div><input type="checkbox" id="pHideC"></div>
+      <div class="sw"><div><b data-t="pSame">نفس الجنس فقط</b><div class="en" data-t="pSameD">الدعوات تتبعت وتوصل بين الإخوة بس أو الأخوات بس.</div></div><input type="checkbox" id="pSameC"></div>
+    </div>
+    <div class="card">
+      <h2 data-t="instT">ثبّته على موبايلك</h2>
+      <p data-t="instD">افتح الموقع من المتصفح، واختار «إضافة إلى الشاشة الرئيسية»، هيشتغل زي التطبيق بالظبط.</p>
+    </div>
+    <div class="card"><button class="btn ghost" id="wipe" data-t="wipe">امسح حسابي وكل بياناتي</button></div>
+  </section>
+  
+</main>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.echarts={registerMap:function(n,d){window.__world=d}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const T={ar:{netErr:'حصلت مشكلة في الاتصال. جرّب تاني.',mFlat:'خريطة مسطحة',mGlobe:'كرة أرضية',zHint:'قرّب بصباعين أو بزرار + عشان تشوف أسماء الدول والمدن',ummahReq:'طلب عام: ادعُ لكل مسلم محتاج لـ',inC:'في',prayedFor:'دعوة لحد دلوقتي',botFrom:'حساب ترحيبي من',botTag:'ترحيبي',botReplied:'رد على دعوتك:',botPrayed:'دعوة ترحيبية لحد دلوقتي',name:'ولك بمثل',tag:'دعوة بظهر الغيب',nMap:'الخريطة',nInbox:'وصلني',nReq:'اطلب دعاء',nKh:'الختمة',nImp:'أثري',nPref:'الإعدادات',sToday:'دعاء اتبعت النهارده',sCountries:'دولة',lgCity:'مسلمين في المدينة',lgReq:'طالب دعاء',lgMe:'إنت',rand:'ادعُ لأخ عشوائي',askBtn:'اطلب دعاء',howT:'إزاي بيشتغل؟',hadithSrc:'رواه مسلم',r1:'تختار أخ عشوائي، أو تدوس على أي مدينة في الخريطة.',r2:'تختار آية أو دعاء أو ذكر أو تحية من مكتبة مراجَعة. مفيش كتابة حرة خالص.',r3:'مفيش أسماء ولا صور ولا محادثات. الرد بكلمات ثابتة زي «آمين» و«ولك بمثل».',r4:'مكانك بيظهر بالمدينة بس، والمدن الصغيرة بتظهر بالدولة، وتقدر تخفي بلدك خالص.',inT:'الدعوات اللي وصلتك',inL:'ناس متعرفهاش دعتلك من غير ما تعرفك. رد عليهم بكلمة طيبة.',rqT:'اطلب دعاء من المسلمين',rqL:'مكانك هينوّر دهبي على الخريطة ٧ أيام، وأي حد يدوس عليه يدعيلك بالدعاء المأثور.',khT:'ختمة جماعية',khL:'كل واحد ياخد جزء، والختمة بتكمل من كل حتة في العالم.',imT:'أثرك',imL:'كل دعوة بعتها، المَلَك قال لك فيها: ولك بمثل.',copy:'انسخ الكلام للمشاركة',pT:'الإعدادات',pCity:'مدينتك',pGender:'إنت',male:'أخ',female:'أخت',pHide:'اخفِ بلدي من الخريطة',pHideD:'بتستقبل الدعوات عادي، بس مكانك مش بيظهر لحد.',pSame:'نفس الجنس فقط',pSameD:'الدعوات تتبعت وتوصل بين الإخوة بس أو الأخوات بس.',instT:'ثبّته على موبايلك',instD:'افتح الموقع من المتصفح، واختار «إضافة إلى الشاشة الرئيسية»، هيشتغل زي التطبيق بالظبط.',wipe:'امسح حسابي وكل بياناتي',
+ayah:'آية',dua:'دعاء',dhikr:'ذكر',greet:'تحية',all:'الكل',send:'ابعت',cancel:'إلغاء',to:'هتبعت لـ',aBro:'أخ من',aSis:'أخت من',someone:'مسلم من',reqFor:'طالب دعاء بـ',prayed:'دعوت له',prayForHere:'ادعُ لحد هنا',muslimsHere:'مسلم هنا تقريبًا',reqsHere:'طلبات دعاء هنا',noReqHere:'مفيش طلبات دعاء هنا دلوقتي.',close:'اقفل',angel:'آمين، ولك بمثل',angelL:'المَلَك بيقول لك:',sentTo:'وصلت دعوتك لـ',limit:'وصلت للحد اليومي (٥٠ دعوة). كمّل بكرة إن شاء الله.',same:'دعوت للشخص ده النهارده. اختار حد تاني.',fromL:'دعالك',replies:['آمين','ولك بمثل','جزاك الله خيرًا','وعليكم السلام'],backDua:'ادعُ له بالمثل',replied:'رديت بـ',noIn:'لسه مفيش دعوات. ادعُ لغيرك، وإن شاء الله يوصلك.',pick:'اختار حاجتك',post:'انشر طلبي',active:'طلبك منشور',prayedYou:'مسلم دعالك',fromC:'من',countriesW:'دولة',daysLeft:'يوم فاضل',answered:'الحمد لله، استُجيب',cancelReq:'شيل الطلب',ansDone:'الحمد لله! وصل الخبر لكل اللي دعولك',newReq:'اطلب دعاء جديد',reqNote:'الطلب من اختيارات جاهزة بس، عشان محدش يكتب اسم أو رقم أو تفاصيل خاصة.',yourJuz:'جزءك',take:'خد الجزء ده',taken:'محجوز',read:'خلصت قراءته',progress:'جزء خلص من ٣٠',khDone:'تمت الختمة بفضل الله! نبدأ ختمة جديدة؟',newKh:'ابدأ ختمة جديدة',tapJuz:'دوس على أي جزء فاضي تاخده.',tSent:'دعوة بعتها',tCountries:'دولة وصلتلها',tAngel:'مرة الملك قال لك «ولك بمثل»',tRecv:'دعوة وصلتك',tFor:'مسلم دعالك لطلبك',shareH:'«ولك بمثل»',shareL1:'بعت',shareL2:'دعوة لمسلمين في',shareL3:'دولة',copied:'اتنسخ. شاركه مع صحابك',welcome:'أهلًا بيك في «ولك بمثل»',welcomeD:'اختار مدينتك ولغتك. مش محتاجين اسمك ولا صورتك.',start:'يلا نبدأ',friday:'اليوم الجمعة، وفيه ساعة لا يوافقها عبد مسلم يسأل الله خيرًا إلا أعطاه إياه.',arafah:'اليوم يوم عرفة، خير الدعاء دعاء يوم عرفة.',last10:'إحنا في العشر الأواخر من رمضان. التمسوا ليلة القدر.',ramadan:'رمضان مبارك. الصائم له دعوة لا تُرد.',dhul:'العشر الأوائل من ذي الحجة، أفضل أيام الدنيا.',prayNow:'ادعُ دلوقتي',sameOn:'هتوصل لـ: نفس الجنس فقط',wipeQ:'متأكد؟ كل بياناتك هتتمسح من الجهاز ده.',yes:'أيوه امسح',meaning:'المعنى'},
+en:{netErr:'Connection problem. Please try again.',mFlat:'Flat map',mGlobe:'Globe',zHint:'Pinch or tap + to see country and city names',ummahReq:'Open request: pray for every Muslim in need of',inC:'in',prayedFor:'duas so far',botFrom:'A welcome account in',botTag:'welcome',botReplied:'replied to your dua:',botPrayed:'welcome duas so far',name:'Walak Bimithl',tag:'And for you the same',nMap:'Map',nInbox:'Received',nReq:'Ask for dua',nKh:'Khatma',nImp:'My impact',nPref:'Settings',sToday:'duas sent today',sCountries:'countries',lgCity:'Muslims in a city',lgReq:'Asking for dua',lgMe:'You',rand:'Pray for a random brother',askBtn:'Ask for dua',howT:'How it works',hadithSrc:'Narrated by Muslim — "No Muslim servant supplicates for his brother in his absence except that the angel says: And for you the same."',r1:'Pick a random Muslim, or tap any city on the map.',r2:'Choose a verse, dua, dhikr or greeting from a reviewed library. There is no free text at all.',r3:'No names, photos or chat. Replies are fixed words like "Ameen" and "And for you the same".',r4:'You appear at city level only, small cities show as their country, and you can hide your country completely.',inT:'Duas you received',inL:'Strangers prayed for you without knowing you. Reply with a kind word.',rqT:'Ask Muslims to pray for you',rqL:'Your city glows gold on the map for 7 days, and anyone who taps it prays for you with the authentic dua.',khT:'Collective khatma',khL:'Everyone takes one juz, and the Quran is completed from all over the world.',imT:'Your impact',imL:'For every dua you sent, the angel said: and for you the same.',copy:'Copy text to share',pT:'Settings',pCity:'Your city',pGender:'You are',male:'A brother',female:'A sister',pHide:'Hide my country on the map',pHideD:'You still receive duas, but nobody sees where you are.',pSame:'Same gender only',pSameD:'Duas are sent and received between brothers only or sisters only.',instT:'Install it on your phone',instD:'Open the site in your browser and choose "Add to Home Screen". It works just like an app.',wipe:'Delete my account and all my data',
+ayah:'Verse',dua:'Dua',dhikr:'Dhikr',greet:'Greeting',all:'All',send:'Send',cancel:'Cancel',to:'Sending to',aBro:'A brother in',aSis:'A sister in',someone:'A Muslim in',reqFor:'asks for dua for',prayed:'I prayed',prayForHere:'Pray for someone here',muslimsHere:'Muslims here (approx.)',reqsHere:'Dua requests here',noReqHere:'No dua requests here right now.',close:'Close',angel:'Ameen, and for you the same',angelL:'The angel says to you:',sentTo:'Your dua reached',limit:'Daily limit reached (50 duas). Continue tomorrow, in sha Allah.',same:'You already prayed for this person today. Pick someone else.',fromL:'prayed for you',replies:['Ameen','And for you the same','JazakAllahu khayran','Wa alaykum assalam'],backDua:'Pray for them back',replied:'You replied:',noIn:'No duas yet. Pray for others, and in sha Allah it will reach you.',pick:'Choose your need',post:'Post my request',active:'Your request is live',prayedYou:'Muslims prayed for you',fromC:'from',countriesW:'countries',daysLeft:'days left',answered:'Alhamdulillah, it was answered',cancelReq:'Remove request',ansDone:'Alhamdulillah! Everyone who prayed for you got the good news',newReq:'New request',reqNote:'Requests come from fixed choices only, so nobody shares names, numbers or private details.',yourJuz:'Your juz',take:'Take this juz',taken:'Taken',read:'I finished reading it',progress:'of 30 juz done',khDone:'The khatma is complete, by the grace of Allah! Start a new one?',newKh:'Start a new khatma',tapJuz:'Tap any free juz to take it.',tSent:'duas you sent',tCountries:'countries reached',tAngel:'times the angel said "and for you the same"',tRecv:'duas received',tFor:'Muslims prayed for your request',shareH:'Walak Bimithl',shareL1:'I sent',shareL2:'duas to Muslims in',shareL3:'countries',copied:'Copied. Share it with your friends',welcome:'Welcome to Walak Bimithl',welcomeD:'Choose your city and language. We never need your name or photo.',start:'Let\'s begin',friday:'It is Friday. In it is an hour in which no Muslim asks Allah for good except that He gives it.',arafah:'Today is the Day of Arafah. The best dua is the dua of Arafah.',last10:'These are the last ten nights of Ramadan. Seek Laylat al-Qadr.',ramadan:'Ramadan Mubarak. The fasting person has a dua that is not rejected.',dhul:'The first ten days of Dhul Hijjah, the best days of the world.',prayNow:'Pray now',sameOn:'Delivered to: same gender only',wipeQ:'Are you sure? All your data on this device will be deleted.',yes:'Yes, delete',meaning:'Meaning'}};
+
+const C={"SA": ["السعودية", "Saudi Arabia"], "AE": ["الإمارات", "UAE"], "QA": ["قطر", "Qatar"], "KW": ["الكويت", "Kuwait"], "OM": ["عُمان", "Oman"], "BH": ["البحرين", "Bahrain"], "YE": ["اليمن", "Yemen"], "LB": ["لبنان", "Lebanon"], "PS": ["فلسطين", "Palestine"], "JO": ["الأردن", "Jordan"], "SY": ["سوريا", "Syria"], "IQ": ["العراق", "Iraq"], "IR": ["إيران", "Iran"], "AF": ["أفغانستان", "Afghanistan"], "PK": ["باكستان", "Pakistan"], "BD": ["بنجلاديش", "Bangladesh"], "IN": ["الهند", "India"], "LK": ["سريلانكا", "Sri Lanka"], "MV": ["المالديف", "Maldives"], "MY": ["ماليزيا", "Malaysia"], "SG": ["سنغافورة", "Singapore"], "ID": ["إندونيسيا", "Indonesia"], "PH": ["الفلبين", "Philippines"], "TH": ["تايلاند", "Thailand"], "UZ": ["أوزبكستان", "Uzbekistan"], "KZ": ["كازاخستان", "Kazakhstan"], "KG": ["قيرغيزستان", "Kyrgyzstan"], "TJ": ["طاجيكستان", "Tajikistan"], "TM": ["تركمانستان", "Turkmenistan"], "AZ": ["أذربيجان", "Azerbaijan"], "TR": ["تركيا", "Türkiye"], "EG": ["مصر", "Egypt"], "SD": ["السودان", "Sudan"], "LY": ["ليبيا", "Libya"], "TN": ["تونس", "Tunisia"], "DZ": ["الجزائر", "Algeria"], "MA": ["المغرب", "Morocco"], "MR": ["موريتانيا", "Mauritania"], "SN": ["السنغال", "Senegal"], "ML": ["مالي", "Mali"], "NE": ["النيجر", "Niger"], "TD": ["تشاد", "Chad"], "NG": ["نيجيريا", "Nigeria"], "GH": ["غانا", "Ghana"], "GN": ["غينيا", "Guinea"], "SO": ["الصومال", "Somalia"], "DJ": ["جيبوتي", "Djibouti"], "ET": ["إثيوبيا", "Ethiopia"], "KE": ["كينيا", "Kenya"], "TZ": ["تنزانيا", "Tanzania"], "UG": ["أوغندا", "Uganda"], "KM": ["جزر القمر", "Comoros"], "ZA": ["جنوب أفريقيا", "South Africa"], "GB": ["بريطانيا", "UK"], "FR": ["فرنسا", "France"], "BE": ["بلجيكا", "Belgium"], "NL": ["هولندا", "Netherlands"], "DE": ["ألمانيا", "Germany"], "SE": ["السويد", "Sweden"], "ES": ["إسبانيا", "Spain"], "IT": ["إيطاليا", "Italy"], "AT": ["النمسا", "Austria"], "BA": ["البوسنة", "Bosnia"], "AL": ["ألبانيا", "Albania"], "RU": ["روسيا", "Russia"], "US": ["أمريكا", "USA"], "CA": ["كندا", "Canada"], "BR": ["البرازيل", "Brazil"], "AR": ["الأرجنتين", "Argentina"], "MX": ["المكسيك", "Mexico"], "AU": ["أستراليا", "Australia"], "JP": ["اليابان", "Japan"]};
+const CITIES=[["mec", 39.8, 21.4, "SA", "مكة", "Makkah", 2380], ["madinah", 39.61, 24.47, "SA", "المدينة", "Madinah", 1500], ["jeddah", 39.17, 21.54, "SA", "جدة", "Jeddah", 1300], ["riyadh", 46.7, 24.7, "SA", "الرياض", "Riyadh", 1490], ["dammam", 50.1, 26.43, "SA", "الدمام", "Dammam", 600], ["dubai", 55.27, 25.2, "AE", "دبي", "Dubai", 900], ["abudhabi", 54.37, 24.45, "AE", "أبوظبي", "Abu Dhabi", 600], ["doha", 51.53, 25.29, "QA", "الدوحة", "Doha", 520], ["kuwaitci", 47.98, 29.37, "KW", "الكويت", "Kuwait City", 640], ["muscat", 58.4, 23.59, "OM", "مسقط", "Muscat", 480], ["manama", 50.58, 26.23, "BH", "المنامة", "Manama", 300], ["sanaa", 44.2, 15.35, "YE", "صنعاء", "Sanaa", 700], ["aden", 45.03, 12.79, "YE", "عدن", "Aden", 380], ["beirut", 35.5, 33.89, "LB", "بيروت", "Beirut", 450], ["alqudsje", 35.23, 31.78, "PS", "القدس", "Al-Quds (Jerusalem)", 620], ["gaza", 34.45, 31.5, "PS", "غزة", "Gaza", 540], ["nablus", 35.26, 32.22, "PS", "نابلس", "Nablus", 260], ["hebron", 35.1, 31.53, "PS", "الخليل", "Hebron", 300], ["haifa", 34.99, 32.79, "PS", "حيفا", "Haifa", 180], ["jaffa", 34.75, 32.05, "PS", "يافا", "Jaffa", 170], ["amman", 35.9, 31.95, "JO", "عمّان", "Amman", 820], ["damascus", 36.3, 33.5, "SY", "دمشق", "Damascus", 690], ["aleppo", 37.16, 36.2, "SY", "حلب", "Aleppo", 520], ["bgw", 44.4, 33.3, "IQ", "بغداد", "Baghdad", 1110], ["basra", 47.8, 30.5, "IQ", "البصرة", "Basra", 480], ["mosul", 43.13, 36.34, "IQ", "الموصل", "Mosul", 420], ["erbil", 44.01, 36.19, "IQ", "أربيل", "Erbil", 330], ["tehran", 51.4, 35.7, "IR", "طهران", "Tehran", 980], ["mashhad", 59.6, 36.3, "IR", "مشهد", "Mashhad", 520], ["isfahan", 51.67, 32.65, "IR", "أصفهان", "Isfahan", 400], ["kabul", 69.17, 34.53, "AF", "كابل", "Kabul", 760], ["herat", 62.2, 34.35, "AF", "هراة", "Herat", 300], ["khi", 67.0, 24.9, "PK", "كراتشي", "Karachi", 2930], ["lahore", 74.3, 31.5, "PK", "لاهور", "Lahore", 1810], ["islamaba", 73.05, 33.68, "PK", "إسلام آباد", "Islamabad", 700], ["peshawar", 71.58, 34.01, "PK", "بيشاور", "Peshawar", 650], ["dac", 90.4, 23.8, "BD", "دكا", "Dhaka", 3070], ["chittago", 91.83, 22.36, "BD", "شيتاجونج", "Chittagong", 900], ["delhi", 77.2, 28.6, "IN", "دلهي", "Delhi", 1220], ["mumbai", 72.88, 19.08, "IN", "مومباي", "Mumbai", 900], ["hyderaba", 78.47, 17.38, "IN", "حيدر آباد", "Hyderabad", 850], ["kolkata", 88.36, 22.57, "IN", "كلكتا", "Kolkata", 700], ["colombo", 79.86, 6.93, "LK", "كولومبو", "Colombo", 250], ["mal", 73.51, 4.18, "MV", "ماليه", "Malé", 120], ["kul", 101.7, 3.1, "MY", "كوالالمبور", "Kuala Lumpur", 1340], ["penang", 100.33, 5.41, "MY", "بينانج", "Penang", 350], ["singapor", 103.82, 1.35, "SG", "سنغافورة", "Singapore", 400], ["jkt", 106.8, -6.2, "ID", "جاكرتا", "Jakarta", 5120], ["surabaya", 112.7, -7.3, "ID", "سورابايا", "Surabaya", 1870], ["bandung", 107.6, -6.9, "ID", "باندونج", "Bandung", 1400], ["medan", 98.67, 3.6, "ID", "ميدان", "Medan", 900], ["makassar", 119.43, -5.15, "ID", "ماكاسار", "Makassar", 600], ["bandaace", 95.32, 5.55, "ID", "باندا آتشيه", "Banda Aceh", 350], ["cotabato", 124.25, 7.22, "PH", "كوتاباتو", "Cotabato", 200], ["bangkok", 100.5, 13.75, "TH", "بانكوك", "Bangkok", 220], ["tas", 69.2, 41.3, "UZ", "طشقند", "Tashkent", 870], ["samarkan", 66.96, 39.65, "UZ", "سمرقند", "Samarkand", 400], ["almaty", 76.89, 43.24, "KZ", "ألماتي", "Almaty", 450], ["astana", 71.45, 51.17, "KZ", "أستانا", "Astana", 300], ["bishkek", 74.59, 42.87, "KG", "بيشكك", "Bishkek", 280], ["dushanbe", 68.77, 38.56, "TJ", "دوشنبه", "Dushanbe", 320], ["ashgabat", 58.38, 37.95, "TM", "عشق آباد", "Ashgabat", 220], ["baku", 49.87, 40.41, "AZ", "باكو", "Baku", 500], ["ist", 29.0, 41.0, "TR", "إسطنبول", "Istanbul", 2650], ["ankara", 32.85, 39.93, "TR", "أنقرة", "Ankara", 1100], ["konya", 32.48, 37.87, "TR", "قونية", "Konya", 600], ["cai", 31.2, 30.0, "EG", "القاهرة", "Cairo", 4210], ["alx", 29.9, 31.2, "EG", "الإسكندرية", "Alexandria", 1630], ["mansoura", 31.38, 31.04, "EG", "المنصورة", "Mansoura", 700], ["aswan", 32.9, 24.09, "EG", "أسوان", "Aswan", 300], ["khartoum", 32.5, 15.6, "SD", "الخرطوم", "Khartoum", 720], ["portsuda", 37.22, 19.6, "SD", "بورتسودان", "Port Sudan", 250], ["tripoli", 13.19, 32.89, "LY", "طرابلس", "Tripoli", 520], ["benghazi", 20.07, 32.12, "LY", "بنغازي", "Benghazi", 350], ["tunis", 10.2, 36.8, "TN", "تونس", "Tunis", 640], ["sfax", 10.76, 34.74, "TN", "صفاقس", "Sfax", 300], ["algiers", 3.06, 36.75, "DZ", "الجزائر", "Algiers", 1050], ["oran", -0.63, 35.7, "DZ", "وهران", "Oran", 500], ["constant", 6.61, 36.36, "DZ", "قسنطينة", "Constantine", 400], ["cas", -7.6, 33.6, "MA", "الدار البيضاء", "Casablanca", 1290], ["rabat", -6.84, 34.02, "MA", "الرباط", "Rabat", 600], ["fez", -5.0, 34.03, "MA", "فاس", "Fez", 500], ["marrakes", -8.0, 31.63, "MA", "مراكش", "Marrakesh", 450], ["nouakcho", -15.98, 18.08, "MR", "نواكشوط", "Nouakchott", 300], ["dkr", -17.4, 14.7, "SN", "داكار", "Dakar", 560], ["bamako", -8.0, 12.64, "ML", "باماكو", "Bamako", 500], ["niamey", 2.11, 13.51, "NE", "نيامي", "Niamey", 400], ["ndjamena", 15.04, 12.13, "TD", "انجامينا", "N'Djamena", 350], ["kano", 8.5, 12.0, "NG", "كانو", "Kano", 1160], ["abuja", 7.49, 9.06, "NG", "أبوجا", "Abuja", 500], ["los", 3.4, 6.5, "NG", "لاجوس", "Lagos", 1380], ["accra", -0.19, 5.6, "GH", "أكرا", "Accra", 250], ["conakry", -13.68, 9.64, "GN", "كوناكري", "Conakry", 300], ["mogadish", 45.3, 2.0, "SO", "مقديشو", "Mogadishu", 430], ["djibouti", 43.15, 11.59, "DJ", "جيبوتي", "Djibouti", 180], ["addisaba", 38.74, 9.03, "ET", "أديس أبابا", "Addis Ababa", 500], ["nairobi", 36.8, -1.3, "KE", "نيروبي", "Nairobi", 310], ["mombasa", 39.67, -4.04, "KE", "مومباسا", "Mombasa", 250], ["daressal", 39.28, -6.79, "TZ", "دار السلام", "Dar es Salaam", 450], ["zanzibar", 39.2, -6.16, "TZ", "زنجبار", "Zanzibar", 200], ["kampala", 32.58, 0.35, "UG", "كمبالا", "Kampala", 220], ["moroni", 43.26, -11.7, "KM", "موروني", "Moroni", 100], ["johannes", 28.05, -26.2, "ZA", "جوهانسبرج", "Johannesburg", 280], ["capetown", 18.4, -33.9, "ZA", "كيب تاون", "Cape Town", 330], ["lon", -0.1, 51.5, "GB", "لندن", "London", 1420], ["birmingh", -1.9, 52.48, "GB", "برمنجهام", "Birmingham", 500], ["manchest", -2.24, 53.48, "GB", "مانشستر", "Manchester", 400], ["paris", 2.35, 48.85, "FR", "باريس", "Paris", 1080], ["marseill", 5.37, 43.3, "FR", "مارسيليا", "Marseille", 450], ["brussels", 4.35, 50.85, "BE", "بروكسل", "Brussels", 400], ["amsterda", 4.9, 52.37, "NL", "أمستردام", "Amsterdam", 300], ["berlin", 13.4, 52.5, "DE", "برلين", "Berlin", 760], ["cologne", 6.96, 50.94, "DE", "كولونيا", "Cologne", 350], ["stockhol", 18.07, 59.33, "SE", "ستوكهولم", "Stockholm", 250], ["madrid", -3.7, 40.42, "ES", "مدريد", "Madrid", 300], ["rome", 12.5, 41.9, "IT", "روما", "Rome", 250], ["vienna", 16.37, 48.21, "AT", "فيينا", "Vienna", 280], ["sarajevo", 18.4, 43.85, "BA", "سراييفو", "Sarajevo", 290], ["tirana", 19.82, 41.33, "AL", "تيرانا", "Tirana", 260], ["moscow", 37.6, 55.75, "RU", "موسكو", "Moscow", 610], ["kazan", 49.1, 55.8, "RU", "قازان", "Kazan", 380], ["grozny", 45.69, 43.32, "RU", "جروزني", "Grozny", 300], ["makhachk", 47.5, 42.98, "RU", "محج قلعة", "Makhachkala", 280], ["ufa", 55.96, 54.74, "RU", "أوفا", "Ufa", 250], ["nyc", -74.0, 40.7, "US", "نيويورك", "New York", 930], ["dearborn", -83.18, 42.32, "US", "ديربورن", "Dearborn", 300], ["chicago", -87.6, 41.9, "US", "شيكاغو", "Chicago", 470], ["houston", -95.37, 29.76, "US", "هيوستن", "Houston", 350], ["losangel", -118.24, 34.05, "US", "لوس أنجلوس", "Los Angeles", 400], ["toronto", -79.4, 43.7, "CA", "تورنتو", "Toronto", 650], ["montreal", -73.57, 45.5, "CA", "مونتريال", "Montreal", 400], ["sopaulo", -46.6, -23.5, "BR", "ساو باولو", "São Paulo", 140], ["buenosai", -58.4, -34.6, "AR", "بوينس آيرس", "Buenos Aires", 60], ["mexicoci", -99.1, 19.4, "MX", "مكسيكو", "Mexico City", 40], ["sydney", 151.2, -33.9, "AU", "سيدني", "Sydney", 390], ["melbourn", 144.96, -37.81, "AU", "ملبورن", "Melbourne", 300], ["tokyo", 139.7, 35.7, "JP", "طوكيو", "Tokyo", 40]].map(a=>({id:a[0],lon:a[1],lat:a[2],cc:a[3],ar:a[4],en:a[5],n:a[6]}));
+
+
+const ITEMS=[
+{id:'a1',t:'ayah',g:['worry','general'],ar:'﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا﴾',en:'So surely with hardship comes ease.',s:['الشرح: ٥','Ash-Sharh 94:5']},
+{id:'a2',t:'ayah',g:['worry','general'],ar:'﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾',en:'Truly, in the remembrance of Allah hearts find rest.',s:['الرعد: ٢٨','Ar-Ra\'d 13:28']},
+{id:'a3',t:'ayah',g:['rizq'],ar:'﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا﴾ ﴿وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾',en:'Whoever is mindful of Allah, He will make a way out for him, and provide for him from where he does not expect.',s:['الطلاق: ٢-٣','At-Talaq 65:2-3']},
+{id:'a4',t:'ayah',g:['heal'],ar:'﴿وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ﴾',en:'And when I fall ill, it is He who heals me.',s:['الشعراء: ٨٠','Ash-Shu\'ara 26:80']},
+{id:'a5',t:'ayah',g:['worry','guide'],ar:'﴿لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ﴾',en:'Do not despair of the mercy of Allah.',s:['الزمر: ٥٣','Az-Zumar 39:53']},
+{id:'a6',t:'ayah',g:['general'],ar:'﴿لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا﴾',en:'Allah does not burden a soul beyond what it can bear.',s:['البقرة: ٢٨٦','Al-Baqarah 2:286']},
+{id:'d1',t:'dua',g:['general'],ar:'﴿رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ﴾',en:'Our Lord, give us good in this world and good in the Hereafter, and protect us from the Fire.',s:['البقرة: ٢٠١','Al-Baqarah 2:201']},
+{id:'d2',t:'dua',g:['study'],ar:'﴿رَبِّ اشْرَحْ لِي صَدْرِي﴾ ﴿وَيَسِّرْ لِي أَمْرِي﴾',en:'My Lord, expand my chest for me and make my task easy for me.',s:['طه: ٢٥-٢٦','Ta-Ha 20:25-26']},
+{id:'d3',t:'dua',g:['study'],ar:'﴿رَّبِّ زِدْنِي عِلْمًا﴾',en:'My Lord, increase me in knowledge.',s:['طه: ١١٤','Ta-Ha 20:114']},
+{id:'d4',t:'dua',g:['marriage'],ar:'﴿رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ﴾',en:'Our Lord, grant us from our spouses and offspring comfort to our eyes.',s:['الفرقان: ٧٤','Al-Furqan 25:74']},
+{id:'d5',t:'dua',g:['kids'],ar:'﴿رَبِّ لَا تَذَرْنِي فَرْدًا وَأَنتَ خَيْرُ الْوَارِثِينَ﴾',en:'My Lord, do not leave me alone, and You are the best of inheritors.',s:['الأنبياء: ٨٩','Al-Anbiya 21:89']},
+{id:'d6',t:'dua',g:['guide'],ar:'«يا مقلّبَ القلوب، ثبّت قلبي على دينك»',en:'O Turner of hearts, keep my heart firm upon Your religion.',s:['رواه الترمذي','Narrated by at-Tirmidhi']},
+{id:'d7',t:'dua',g:['heal'],ar:'«اللهم ربَّ الناس، أذهِبِ البأس، اشفِ أنت الشافي، لا شفاءَ إلا شفاؤك، شفاءً لا يغادر سقمًا»',en:'O Allah, Lord of mankind, remove the harm and heal, You are the Healer; there is no healing but Yours, a healing that leaves no illness.',s:['متفق عليه','Al-Bukhari and Muslim']},
+{id:'d8',t:'dua',g:['worry'],ar:'«اللهم رحمتَك أرجو، فلا تكِلني إلى نفسي طرفةَ عين، وأصلِح لي شأني كلَّه، لا إله إلا أنت»',en:'O Allah, it is Your mercy I hope for, so do not leave me to myself for the blink of an eye, and set right all my affairs. There is no god but You.',s:['رواه أبو داود','Narrated by Abu Dawud']},
+{id:'d9',t:'dua',g:['rizq','guide'],ar:'«اللهم إني أسألك الهدى والتقى، والعفاف والغنى»',en:'O Allah, I ask You for guidance, piety, chastity and self-sufficiency.',s:['رواه مسلم','Narrated by Muslim']},
+{id:'d10',t:'dua',g:['mercy'],ar:'«اللهم اغفر له وارحمه، وعافِه واعفُ عنه»',en:'O Allah, forgive him, have mercy on him, keep him safe and pardon him.',s:['رواه مسلم','Narrated by Muslim']},
+{id:'d11',t:'dua',g:['worry'],ar:'﴿حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ﴾',en:'Allah is sufficient for us, and He is the best Disposer of affairs.',s:['آل عمران: ١٧٣','Al Imran 3:173']},
+{id:'d12',t:'dua',g:['marriage'],ar:'«بارك الله لك، وبارك عليك، وجمع بينكما في خير»',en:'May Allah bless you, shower blessings upon you, and bring you together in goodness.',s:['رواه أبو داود والترمذي','Abu Dawud and at-Tirmidhi']},
+{id:'z1',t:'dhikr',g:['general'],ar:'سبحان الله وبحمده، سبحان الله العظيم',en:'Glory be to Allah and praise be to Him; glory be to Allah the Magnificent.',s:['متفق عليه','Al-Bukhari and Muslim']},
+{id:'z2',t:'dhikr',g:['worry'],ar:'لا حول ولا قوة إلا بالله',en:'There is no power and no strength except with Allah.',s:['متفق عليه','Al-Bukhari and Muslim']},
+{id:'z3',t:'dhikr',g:['general'],ar:'أستغفر الله وأتوب إليه',en:'I seek the forgiveness of Allah and repent to Him.',s:['رواه البخاري','Narrated by al-Bukhari']},
+{id:'z4',t:'dhikr',g:['general'],ar:'اللهم صلِّ وسلِّم على نبينا محمد',en:'O Allah, send prayers and peace upon our Prophet Muhammad.',s:['ذكر','Dhikr']},
+{id:'z5',t:'dhikr',g:['worry'],ar:'﴿لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ﴾',en:'There is no god but You, glory be to You; I was among the wrongdoers.',s:['الأنبياء: ٨٧','Al-Anbiya 21:87']},
+{id:'g1',t:'greet',g:['general'],ar:'السلام عليكم ورحمة الله وبركاته',en:'Peace be upon you, and the mercy of Allah and His blessings.',s:['تحية الإسلام','The greeting of Islam']},
+{id:'g2',t:'greet',g:['general'],ar:'جمعة مباركة',en:'Blessed Friday.',s:['تحية','Greeting']},
+{id:'g3',t:'greet',g:['general'],ar:'تقبّل الله منا ومنكم',en:'May Allah accept from us and from you.',s:['تحية العيد','Eid greeting']},
+{id:'g4',t:'greet',g:['general'],ar:'جزاك الله خيرًا',en:'May Allah reward you with good.',s:['رواه الترمذي','Narrated by at-Tirmidhi']}];
+const CATS=[['heal','شفاء مريض','Healing for a sick person','d7'],['rizq','رزق وتيسير','Provision and ease','a3'],['study','نجاح في امتحان','Success in an exam','d2'],['worry','تفريج همّ','Relief from worry','d8'],['marriage','زواج صالح','A righteous marriage','d4'],['kids','ذرية صالحة','Righteous children','d5'],['guide','هداية وثبات','Guidance and steadfastness','d6'],['mercy','رحمة لمتوفى','Mercy for a deceased one','d10']];
+const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const CITY=Object.fromEntries(CITIES.map(c=>[c.id,c]));
+
+let S;try{S=JSON.parse(localStorage.getItem('wbm1'))}catch(e){}
+S=S||{lang:'ar',city:null,gender:'m',hide:false,same:false,sent:[],recv:[],req:null,kh:null,juz:null};
+const save=()=>{try{localStorage.setItem('wbm1',JSON.stringify(S))}catch(e){}};
+const L=()=>S.lang;const t=k=>T[L()][k]??T.ar[k];
+const cn=cc=>C[cc][L()==='ar'?0:1];
+const nm=c=>c[L()==='ar'?'ar':'en'];
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString(L()==='ar'?'ar-EG':'en-US');
+const today=()=>new Date().toDateString();
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const where=c=>nm(c)+(L()==='ar'?'، ':', ')+cn(c.cc);
+const whoIn=(c,g)=>(g==='f'?t('aSis'):g==='m'?t('aBro'):t('someone'))+' '+where(c);
+
+/* map — real borders drawn on a canvas (smooth), with an SVG layer on top for arcs, labels and taps. Falls back to a simple drawing if the libraries do not load. */
+const HAS=!!(window.d3&&window.__world);
+const W=1000,H=520,NS='http://www.w3.org/2000/svg';
+const fbX=lon=>(lon+180)/360*W,fbY=lat=>(84-lat)/142*H;
+const LAND=[[[-168,66],[-140,70],[-95,72],[-80,63],[-62,58],[-55,50],[-66,44],[-76,35],[-81,25],[-97,26],[-97,19],[-87,15],[-78,8],[-83,9],[-92,15],[-105,20],[-112,30],[-117,33],[-124,40],[-124,48],[-135,58],[-150,60],[-165,60]],[[-50,80],[-25,80],[-20,70],[-42,60],[-55,65]],[[-78,8],[-60,10],[-50,0],[-35,-5],[-38,-14],[-48,-26],[-58,-34],[-65,-42],[-68,-54],[-74,-50],[-73,-38],[-71,-18],[-81,-5],[-78,1]],[[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[8,57],[5,62],[15,69],[28,71],[40,67],[45,55],[40,45],[28,41],[26,38],[22,37],[18,40],[12,44],[8,44],[3,42],[-1,37]],[[-6,50],[2,51],[-2,55],[-5,58],[-6,56]],[[-17,15],[-17,21],[-10,30],[-6,36],[10,37],[11,33],[20,31],[32,31],[35,28],[43,12],[51,12],[42,-1],[40,-11],[35,-24],[27,-34],[18,-34],[12,-17],[13,-6],[9,4],[-4,5],[-12,7]],[[28,41],[36,36],[35,31],[35,28],[39,21],[43,13],[52,16],[57,19],[60,23],[66,25],[72,21],[77,8],[80,15],[88,22],[92,21],[98,16],[100,6],[104,1],[104,10],[109,12],[108,21],[117,24],[122,31],[121,40],[127,39],[130,43],[141,48],[140,54],[135,57],[155,60],[170,65],[180,68],[180,74],[140,74],[110,77],[80,73],[60,70],[45,68],[40,67],[45,55],[40,45],[42,42]],[[130,31],[141,36],[142,43],[140,41],[133,34]],[[95,5],[106,-6],[104,-5],[98,2]],[[106,-6],[114,-8],[106,-7.5]],[[109,1],[117,7],[119,0],[115,-4],[110,-3]],[[131,-1],[141,-3],[150,-10],[141,-9],[135,-4]],[[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[135,-35],[129,-32],[115,-34]],[[44,-25],[49,-15],[50,-17],[47,-25]],[[120,18],[122,13],[126,7],[122,8]]];
+const AR={"Afghanistan": "أفغانستان", "Albania": "ألبانيا", "Algeria": "الجزائر", "Angola": "أنجولا", "Argentina": "الأرجنتين", "Armenia": "أرمينيا", "Australia": "أستراليا", "Austria": "النمسا", "Azerbaijan": "أذربيجان", "Bahamas": "البهاما", "Bangladesh": "بنجلاديش", "Belarus": "بيلاروسيا", "Belgium": "بلجيكا", "Belize": "بليز", "Benin": "بنين", "Bhutan": "بوتان", "Bolivia": "بوليفيا", "Bosnia and Herz.": "البوسنة والهرسك", "Botswana": "بوتسوانا", "Brazil": "البرازيل", "Brunei": "بروناي", "Bulgaria": "بلغاريا", "Burkina Faso": "بوركينا فاسو", "Burundi": "بوروندي", "Cambodia": "كمبوديا", "Cameroon": "الكاميرون", "Canada": "كندا", "Central African Rep.": "أفريقيا الوسطى", "Chad": "تشاد", "Chile": "تشيلي", "China": "الصين", "Colombia": "كولومبيا", "Congo": "الكونغو", "Costa Rica": "كوستاريكا", "Côte d'Ivoire": "ساحل العاج", "Croatia": "كرواتيا", "Cuba": "كوبا", "Cyprus": "قبرص", "Czech Rep.": "التشيك", "Dem. Rep. Congo": "الكونغو الديمقراطية", "Denmark": "الدنمارك", "Djibouti": "جيبوتي", "Dominican Rep.": "الدومينيكان", "Ecuador": "الإكوادور", "Egypt": "مصر", "El Salvador": "السلفادور", "Eq. Guinea": "غينيا الاستوائية", "Eritrea": "إريتريا", "Estonia": "إستونيا", "Ethiopia": "إثيوبيا", "Fiji": "فيجي", "Finland": "فنلندا", "France": "فرنسا", "Gabon": "الجابون", "Gambia": "جامبيا", "Georgia": "جورجيا", "Germany": "ألمانيا", "Ghana": "غانا", "Greece": "اليونان", "Greenland": "جرينلاند", "Guatemala": "جواتيمالا", "Guinea": "غينيا", "Guinea-Bissau": "غينيا بيساو", "Guyana": "جيانا", "Haiti": "هايتي", "Honduras": "هندوراس", "Hungary": "المجر", "Iceland": "آيسلندا", "India": "الهند", "Indonesia": "إندونيسيا", "Iran": "إيران", "Iraq": "العراق", "Ireland": "أيرلندا", "Italy": "إيطاليا", "Jamaica": "جامايكا", "Japan": "اليابان", "Jordan": "الأردن", "Kazakhstan": "كازاخستان", "Kenya": "كينيا", "Korea": "كوريا الجنوبية", "Dem. Rep. Korea": "كوريا الشمالية", "Kuwait": "الكويت", "Kyrgyzstan": "قيرغيزستان", "Lao PDR": "لاوس", "Latvia": "لاتفيا", "Lebanon": "لبنان", "Lesotho": "ليسوتو", "Liberia": "ليبيريا", "Libya": "ليبيا", "Lithuania": "ليتوانيا", "Luxembourg": "لوكسمبورج", "Macedonia": "مقدونيا الشمالية", "Madagascar": "مدغشقر", "Malawi": "مالاوي", "Malaysia": "ماليزيا", "Mali": "مالي", "Mauritania": "موريتانيا", "Mexico": "المكسيك", "Moldova": "مولدوفا", "Mongolia": "منغوليا", "Montenegro": "الجبل الأسود", "Morocco": "المغرب", "Mozambique": "موزمبيق", "Myanmar": "ميانمار", "Namibia": "ناميبيا", "Nepal": "نيبال", "Netherlands": "هولندا", "New Zealand": "نيوزيلندا", "Nicaragua": "نيكاراجوا", "Niger": "النيجر", "Nigeria": "نيجيريا", "Norway": "النرويج", "Oman": "عُمان", "Pakistan": "باكستان", "Panama": "بنما", "Papua New Guinea": "بابوا غينيا الجديدة", "Paraguay": "باراجواي", "Peru": "بيرو", "Philippines": "الفلبين", "Poland": "بولندا", "Portugal": "البرتغال", "Qatar": "قطر", "Romania": "رومانيا", "Russia": "روسيا", "Rwanda": "رواندا", "Saudi Arabia": "السعودية", "Senegal": "السنغال", "Serbia": "صربيا", "Sierra Leone": "سيراليون", "Slovakia": "سلوفاكيا", "Slovenia": "سلوفينيا", "Solomon Is.": "جزر سليمان", "Somalia": "الصومال", "South Africa": "جنوب أفريقيا", "S. Sudan": "جنوب السودان", "Spain": "إسبانيا", "Sri Lanka": "سريلانكا", "Sudan": "السودان", "Suriname": "سورينام", "Swaziland": "إسواتيني", "Sweden": "السويد", "Switzerland": "سويسرا", "Syria": "سوريا", "Tajikistan": "طاجيكستان", "Tanzania": "تنزانيا", "Thailand": "تايلاند", "Timor-Leste": "تيمور الشرقية", "Togo": "توجو", "Trinidad and Tobago": "ترينيداد وتوباجو", "Tunisia": "تونس", "Turkey": "تركيا", "Turkmenistan": "تركمانستان", "Uganda": "أوغندا", "Ukraine": "أوكرانيا", "United Arab Emirates": "الإمارات", "United Kingdom": "بريطانيا", "United States": "أمريكا", "Uruguay": "أوروغواي", "Uzbekistan": "أوزبكستان", "Vanuatu": "فانواتو", "Venezuela": "فنزويلا", "Vietnam": "فيتنام", "Yemen": "اليمن", "Zambia": "زامبيا", "Zimbabwe": "زيمبابوي", "Bahrain": "البحرين", "Singapore": "سنغافورة", "Maldives": "المالديف", "Comoros": "جزر القمر", "Mauritius": "موريشيوس", "Puerto Rico": "بورتوريكو", "New Caledonia": "كاليدونيا الجديدة", "Palestine": "فلسطين"};
+const EXCL=['W. Sahara','Somaliland','N. Cyprus','Kosovo','Taiwan','Fr. S. Antarctic Lands','Falkland Is.','Antarctica'];
+let LANDF=[],PSF=null,GRAT=null;
+if(HAS){const raw=window.__world,sc=raw.UTF8Scale||1024;
+  const dec=(s,o)=>{const r=[];let px=o[0],py=o[1];for(let i=0;i<s.length;i+=2){let x=s.charCodeAt(i)-64,y=s.charCodeAt(i+1)-64;x=(x>>1)^(-(x&1));y=(y>>1)^(-(y&1));x+=px;y+=py;px=x;py=y;r.push([x/sc,y/sc])}return r};
+  const fix=r=>d3.geoArea({type:'Polygon',coordinates:[r]})>2*Math.PI?r.slice().reverse():r;
+  let feats=raw.features.filter(f=>f.properties.name!=='Antarctica').map(f=>{const g=f.geometry;let c=g.coordinates;
+    if(raw.UTF8Encoding){c=g.type==='Polygon'?c.map((r,i)=>fix(dec(r,g.encodeOffsets[i]))):c.map((p,j)=>p.map((r,i)=>fix(dec(r,g.encodeOffsets[j][i]))))}
+    return{type:'Feature',properties:{name:f.properties.name},geometry:{type:g.type,coordinates:c}}});
+  const polys=f=>f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+  const pi=feats.filter(f=>f.properties.name==='Israel'||f.properties.name==='Palestine');
+  if(pi.length){PSF={type:'Feature',ps:true,properties:{name:'Palestine'},geometry:{type:'MultiPolygon',coordinates:pi.flatMap(polys)}};feats=feats.filter(f=>!pi.includes(f))}
+  feats.forEach(f=>{const n=f.properties.name,x=EXCL.includes(n);f.ar=x?null:(AR[n]||null);f.en=x?null:n});
+  if(PSF){PSF.ar='فلسطين';PSF.en='Palestine'}
+  LANDF=feats;[...feats,...(PSF?[PSF]:[])].forEach(f=>f.c=d3.geoCentroid(f));GRAT=d3.geoGraticule10()}
+const stage=$('stage'),map=$('map'),cvs=$('mc'),ctx=cvs.getContext('2d');
+map.innerHTML='<g id="mreq"></g><g id="arcs"></g><g id="mtop"></g>';
+const sprite=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(235,255,250,1)');gr.addColorStop(.16,'rgba(159,243,222,.95)');gr.addColorStop(.36,'rgba(125,232,207,.3)');gr.addColorStop(1,'rgba(125,232,207,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return c})();
+let mode='flat',VW=W,VH=H,proj,pathS,pathC,rot=[-40,-18],K=1,base,T0,pt=null,idleUntil=0,dirty=true,lastTop=0,lastZoom=0,px=1;
+const P=c=>HAS?proj([c.lon,c.lat]):[fbX(c.lon),fbY(c.lat)];
+const vis=ll=>{if(!HAS||mode==='flat')return true;const r=proj.rotate();return d3.geoDistance(ll,[-r[0],-r[1]])<Math.PI/2-.03};
+const cv=c=>vis([c.lon,c.lat]);
+function resize(){const r=map.getBoundingClientRect(),sr=stage.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,window.devicePixelRatio||1);
+  cvs.style.width=r.width+'px';cvs.style.height=r.height+'px';cvs.style.left=(r.left-sr.left)+'px';cvs.width=Math.round(r.width*dpr);cvs.height=Math.round(r.height*dpr);px=cvs.width/VW;dirty=true}
+new ResizeObserver(resize).observe(map);
+const zoom=HAS?d3.zoom().scaleExtent([1,12]).on('zoom',e=>{const t=e.transform;if(e.sourceEvent)idleUntil=performance.now()+8000;lastZoom=performance.now();
+  if(mode==='flat'){K=t.k;proj.scale(base*t.k).translate([t.x+T0[0]*t.k,t.y+T0[1]*t.k])}
+  else{if(pt&&Math.abs(t.k-pt.k)<1e-6&&e.sourceEvent){rot[0]+=(t.x-pt.x)*.35/K;rot[1]=Math.max(-70,Math.min(70,rot[1]-(t.y-pt.y)*.35/K));proj.rotate(rot)}K=t.k;proj.scale(base*t.k)}
+  pt=t;dirty=true}).on('end',()=>{lastZoom=0;dirty=true}):null;
+function setup(){if(!HAS){VW=W;VH=H;map.setAttribute('viewBox',`0 0 ${W} ${H}`);$('modeTg').hidden=true;$('zbox').hidden=true;$('zHint').hidden=true;resize();dirty=true;return}
+  if(mode==='flat'){VW=W;VH=H;proj=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'Sphere'});zoom.translateExtent([[-40,-40],[W+40,H+40]])}
+  else{VW=VH=680;proj=d3.geoOrthographic().fitExtent([[30,30],[650,650]],{type:'Sphere'}).rotate(rot).clipAngle(90);zoom.translateExtent([[-1e6,-1e6],[1e6,1e6]])}
+  map.setAttribute('viewBox',`0 0 ${VW} ${VH}`);map.classList.toggle('gl',mode==='globe');
+  base=proj.scale();T0=proj.translate();K=1;pathS=d3.geoPath(proj);pathC=d3.geoPath(proj,ctx);pt=d3.zoomIdentity;
+  d3.select(map).call(zoom).on('dblclick.zoom',null).call(zoom.transform,d3.zoomIdentity);resize();dirty=true}
+function drawMap(){dirty=true;lastTop=0}
+function focusCity(id){const c=CITY[id];if(!HAS||!c)return;
+  if(mode==='globe'){rot=[-c.lon,-Math.max(-50,Math.min(50,c.lat))*.7];proj.rotate(rot);dirty=true;return}
+  if(map.clientWidth>=760)return;const k=2.2,[x0,y0]=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'Sphere'})([c.lon,c.lat]);
+  d3.select(map).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*x0,H/2-k*y0).scale(k))}
+let REQS=[];
+function seedReqs(){const pool=['cai','jkt','khi','ist','los','dac','lon','cas','mec','tas','nyc','alquds','kul','bgw','khartoum','sydney'].filter(id=>CITY[id]);REQS=pool.map((c,i)=>({id:'r'+i,city:c,cat:CATS[i%CATS.length][0],count:Math.floor(Math.random()*40)}))}
+let oceanG=null;
+function drawCanvas(){ctx.setTransform(px,0,0,px,0,0);ctx.clearRect(0,0,VW,VH);
+  if(HAS){if(mode==='globe'){const[cx,cy]=proj.translate(),R=proj.scale(),a=ctx.createRadialGradient(cx,cy,R*.95,cx,cy,R*1.14);a.addColorStop(0,'rgba(125,232,207,.22)');a.addColorStop(1,'rgba(125,232,207,0)');ctx.fillStyle=a;ctx.beginPath();ctx.arc(cx,cy,R*1.14,0,7);ctx.fill()}
+    const[cx,cy]=proj.translate(),R=mode==='globe'?proj.scale():VW*.6;oceanG=ctx.createRadialGradient(cx-R*.2,cy-R*.25,0,cx,cy,R*1.2);oceanG.addColorStop(0,'#0a4743');oceanG.addColorStop(1,'#03201e');
+    ctx.beginPath();pathC({type:'Sphere'});ctx.fillStyle=oceanG;ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='#1d6a63';ctx.stroke();
+    ctx.beginPath();pathC(GRAT);ctx.lineWidth=.4;ctx.strokeStyle='#0d4542';ctx.stroke();
+    if(PSF){ctx.beginPath();pathC(PSF);ctx.fillStyle='#0f5a53';ctx.fill()}
+    ctx.beginPath();LANDF.forEach(f=>pathC(f));ctx.fillStyle='#0f5a53';ctx.fill();ctx.lineWidth=.35;ctx.strokeStyle='#1f8075';ctx.stroke()}
+  else{ctx.fillStyle='#05312e';ctx.fillRect(0,0,VW,VH);ctx.beginPath();LAND.forEach(p=>{p.forEach(([a,b],i)=>i?ctx.lineTo(fbX(a),fbY(b)):ctx.moveTo(fbX(a),fbY(b)));ctx.closePath()});ctx.fillStyle='#0f5a53';ctx.fill();ctx.lineWidth=.6;ctx.strokeStyle='#1f8075';ctx.stroke()}
+  CITIES.forEach(c=>{if(!cv(c))return;const[x,y]=P(c),r=(1.3+Math.sqrt(c.n)/17)*3.2;ctx.drawImage(sprite,x-r,y-r,r*2,r*2)});
+  if(S.city&&!S.hide&&CITY[S.city]&&cv(CITY[S.city])){const[x,y]=P(CITY[S.city]);ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fillStyle='#fff';ctx.fill()}}
+function drawReq(){let g='';const rc={};[...REQS,...RREQ].forEach(r=>rc[r.city]=1);
+  Object.keys(rc).forEach(id=>{const c=CITY[id];if(!cv(c))return;const[x,y]=P(c);g+=`<circle class="reqp" cx="${x+4}" cy="${y-4}" r="4"/><circle class="req" cx="${x+4}" cy="${y-4}" r="2.5"/>`});
+  if(S.city&&!S.hide&&S.req&&!S.req.done&&CITY[S.city]&&cv(CITY[S.city])){const[x,y]=P(CITY[S.city]);g+=`<circle class="reqp" cx="${x}" cy="${y}" r="6"/>`}
+  $('mreq').innerHTML=g}
+function drawTop(){let tp='';const box=[],fits=(x,y,w,h)=>{for(const b of box)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;box.push([x,y,w,h]);return true};
+  if(HAS&&K>=(mode==='flat'?1.8:1.5)){const nmf=f=>L()==='ar'?f.ar:f.en;
+    [...(PSF?[PSF]:[]),...LANDF.slice().sort((a,b)=>pathS.area(b)-pathS.area(a))].forEach(f=>{const n=nmf(f);if(!n||!vis(f.c))return;if(!f.ps&&pathS.area(f)<(mode==='flat'?700:500))return;const[x,y]=proj(f.c),w=n.length*7+6;if(!fits(x-w/2,y-12,w,16))return;tp+=`<text class="lbl" x="${x}" y="${y}">${n}</text>`})}
+  if(HAS&&K>=(mode==='flat'?4:3)){CITIES.slice().sort((a,b)=>b.n-a.n).forEach(c=>{if(!cv(c))return;const[x,y]=P(c),n=nm(c),w=n.length*6+4;if(!fits(x+5,y-7,w,14))return;tp+=`<text class="clbl" x="${x+6}" y="${y+4}">${n}</text>`})}
+  CITIES.forEach(c=>{if(!cv(c))return;const[x,y]=P(c);tp+=`<circle class="hit" data-c="${c.id}" cx="${x}" cy="${y}" r="${mode==='globe'?12:11}"><title>${where(c)}</title></circle>`});
+  $('mtop').innerHTML=tp}
+map.addEventListener('pointerdown',()=>{idleUntil=performance.now()+8000;drawTop();lastTop=performance.now()});
+map.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){idleUntil=performance.now()+25000;openCity(c.dataset.c)}});
+function arcD(a,b){const A=CITY[a],B=CITY[b];if(HAS&&mode==='globe'){if(!cv(A)&&!cv(B))return null;return pathS({type:'LineString',coordinates:[[A.lon,A.lat],[B.lon,B.lat]]})}
+  const[x1,y1]=P(A),[x2,y2]=P(B),d=Math.hypot(x2-x1,y2-y1);return`M${x1.toFixed(1)},${y1.toFixed(1)} Q${((x1+x2)/2).toFixed(1)},${((y1+y2)/2-d*.35).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`}
+function updateArcs(){$('arcs').querySelectorAll('path').forEach(p=>{const d=arcD(p.dataset.a,p.dataset.b);if(d)p.setAttribute('d',d);else p.remove()})}
+function arc(a,b,mine){if(!CITY[a]||!CITY[b]||a===b||$('mapBand').hidden)return;const d=arcD(a,b);if(!d)return;const p=document.createElementNS(NS,'path');p.dataset.a=a;p.dataset.b=b;p.setAttribute('d',d);p.setAttribute('class','arc'+(mine?' mine':''));
+  $('arcs').appendChild(p);let l=1000;try{l=Math.ceil(p.getTotalLength())}catch(e){}p.style.setProperty('--l',l);setTimeout(()=>p.remove(),2400)}
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let lastT=performance.now();
+function frame(t){const dt=Math.min(50,t-lastT);lastT=t;let moving=false;
+  if(HAS&&mode==='globe'&&!reduce&&typeof view!=='undefined'&&view==='map'&&K<=1.4&&t>idleUntil){rot[0]+=dt*.006;proj.rotate(rot);dirty=true;moving=true}
+  if(dirty&&!$('mapBand').hidden){drawCanvas();drawReq();updateArcs();const zooming=lastZoom&&t-lastZoom<150;if((!moving&&!zooming)||t-lastTop>(moving?300:120)){drawTop();lastTop=t}dirty=false;if(zooming)setTimeout(()=>{dirty=true},160)}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+document.querySelectorAll('#modeTg button').forEach(b=>b.onclick=()=>{if(mode===b.dataset.m)return;mode=b.dataset.m;document.querySelectorAll('#modeTg button').forEach(x=>x.classList.toggle('on',x===b));$('arcs').innerHTML='';setup();focusCity(S.city)});
+$('zin').onclick=()=>{if(HAS){idleUntil=performance.now()+8000;d3.select(map).transition().duration(350).call(zoom.scaleBy,1.6)}};
+$('zout').onclick=()=>{if(HAS)d3.select(map).transition().duration(350).call(zoom.scaleBy,1/1.6)};
+
+/* WELCOME BOTS — temporary automated accounts. Set BOTS=false (or delete this block) once real users arrive. */
+const BOTS=true;
+let today0=18400+Math.floor((Date.now()/60000)%1440*9);
+const countryCount=new Set(CITIES.map(c=>c.cc)).size;
+function tickStats(){$('sToday').textContent=fmt((BOTS?today0:0)+(LIVE?realToday:S.sent.filter(s=>s.d===today()).length));$('sCountries').textContent=fmt(countryCount);}
+const live=()=>{const a=rnd(CITIES).id;let b=rnd(CITIES).id;if(a!==b){arc(a,b);today0++;}tickStats()};
+if(BOTS)setInterval(live,1500);
+setInterval(()=>{REQS.forEach(r=>{if(Math.random()<.3)r.count++});if(S.req&&!S.req.done&&!S.req.real&&Math.random()<.6){S.req.count++;S.req.cs=Math.min(40,(S.req.cs||1)+(Math.random()<.3?1:0));save();if(view==='request')renderReq()}},4000);
+if(BOTS)setInterval(()=>{if(S.city&&Math.random()<.35){incoming();}},22000);
+function incoming(){const from=rnd(CITIES.filter(c=>c.id!==S.city));const pool=ITEMS.filter(i=>i.t!=='greet'||Math.random()<.3);S.recv.unshift({id:Date.now(),from:from.id,item:rnd(pool).id,g:rnd(['m','f']),ts:Date.now(),rep:null});if(S.same)S.recv[0].g=S.gender;save();arc(from.id,S.city);badge();if(view==='inbox')renderInbox()}
+
+/* REAL BACKEND — Firebase. On the published site real duas, requests and the khatma go through Firestore. If Firebase can't load (for example inside a Claude preview), the site runs on this device only. */
+const FBC={apiKey:"AIzaSyAdqWxF_05e-7-vFdHjDfV8Est1CWInuHI",authDomain:"walak-bimithl.firebaseapp.com",projectId:"walak-bimithl",storageBucket:"walak-bimithl.firebasestorage.app",messagingSenderId:"185132286789",appId:"1:185132286789:web:3257e788a42aa866a9342c"};
+let db=null,UID=null,LIVE=false,RREQ=[],RRECV=[],realToday=0,KR=null,KJ={},unsubJ=null,firstIn=true;
+const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
+const ms=v=>v&&v.toMillis?v.toMillis():Date.now();
+const dayKey=()=>{const d=new Date();return String(d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate())};
+if(window.firebase){try{firebase.initializeApp(FBC);db=firebase.firestore();firebase.auth().onAuthStateChanged(u=>{if(u&&!UID){UID=u.uid;LIVE=true;onLive()}});firebase.auth().signInAnonymously().catch(()=>{})}catch(e){}}
+function syncUser(){if(!LIVE||!S.city)return;if(S.r==null){S.r=Math.random();save()}db.collection('users').doc(UID).set({city:S.city,g:S.gender,same:!!S.same,hide:!!S.hide,r:S.r,ts:TS()}).catch(()=>{})}
+function onLive(){syncUser();
+  db.collection('duas').where('to','==',UID).limit(200).onSnapshot(q=>{
+    const fresh=[];q.docChanges().forEach(ch=>{if(ch.type==='added'&&!firstIn)fresh.push(ch.doc.data())});
+    RRECV=q.docs.map(d=>({id:d.id,real:true,...d.data()})).filter(r=>CITY[r.fc]&&IT[r.item]).map(r=>({id:r.id,real:true,uid:r.from,from:r.fc,item:r.item,g:r.g==='f'?'f':'m',ts:ms(r.ts),rep:r.rep})).sort((a,b)=>b.ts-a.ts);
+    fresh.forEach(r=>{if(CITY[r.fc]){arc(r.fc,S.city);toast(`<b>${whoIn(CITY[r.fc],r.g)}</b>${t('fromL')}`)}});firstIn=false;badge();if(view==='inbox')renderInbox()},()=>{});
+  db.collection('requests').where('done','==',false).limit(300).onSnapshot(q=>{const wk=Date.now()-7*864e5;
+    RREQ=q.docs.filter(d=>d.id!==UID).map(d=>({id:'u_'+d.id,uid:d.id,real:true,...d.data()})).filter(r=>CITY[r.city]&&CATS.some(k=>k[0]===r.cat)&&ms(r.ts)>wk).map(r=>({id:r.id,uid:r.uid,real:true,city:r.city,cat:r.cat,g:r.g==='f'?'f':'m',count:r.count|0}));drawMap()},()=>{});
+  db.collection('requests').doc(UID).onSnapshot(s=>{if(s.exists){const r=s.data();S.req={cat:r.cat,ts:ms(r.ts),count:r.count|0,done:!!r.done,real:true}}else if(S.req&&S.req.real){S.req=null}save();drawMap();if(view==='request')renderReq()},()=>{});
+  db.collection('pulses').where('ts','>',new Date()).onSnapshot(q=>{q.docChanges().forEach(ch=>{const p=ch.doc.data();if(ch.type==='added'&&CITY[p.a]&&CITY[p.b])arc(p.a,p.b)})},()=>{});
+  db.collection('stats').doc(dayKey()).onSnapshot(s=>{realToday=s.exists?(s.data().n|0):0;tickStats()},()=>{});
+  db.doc('meta/khatma').onSnapshot(s=>{if(!s.exists){db.doc('meta/khatma').set({round:1}).catch(()=>{});return}const r=s.data().round;if(r===KR)return;KR=r;if(unsubJ)unsubJ();
+    unsubJ=db.collection('khatma').doc(String(r)).collection('juz').onSnapshot(q=>{KJ={};q.forEach(d=>KJ[d.id]=d.data());if(view==='khatma')renderKh()},()=>{})},()=>{});
+  if(view==='inbox')renderInbox()}
+const okFor=u=>(!S.same||u.g===S.gender)&&(!u.same||u.g===S.gender);
+const prayedToday=k=>S.sent.some(s=>s.d===today()&&s.k===k);
+async function findUser(city){if(!LIVE)return null;try{let q=db.collection('users');if(city)q=q.where('city','==',city);else q=q.where('r','>=',Math.random()).orderBy('r');
+    let s=await q.limit(25).get();let us=s.docs.map(d=>({uid:d.id,...d.data()}));if(!city&&us.length<3){s=await db.collection('users').orderBy('r').limit(25).get();us=us.concat(s.docs.map(d=>({uid:d.id,...d.data()})))}
+    us=us.filter(u=>u.uid!==UID&&CITY[u.city]&&okFor(u)&&!prayedToday(u.uid));return us.length?rnd(us):null}catch(e){return null}}
+async function pickAny(){const open=RREQ.filter(r=>okFor(r)&&!prayedToday(r.uid));if(open.length&&Math.random()<.7){const r=open.sort((a,b)=>a.count-b.count)[0];return{city:r.city,req:r,to:r.uid,g:r.g}}
+  const u=await findUser(null);if(u)return{city:u.city,to:u.uid,g:u.g};return pickRandom()}
+async function sendLive(){if(!LIVE)return;const b=db.batch(),day=db.collection('stats').doc(dayKey());
+  if(CP.to)b.set(db.collection('duas').doc(),{from:UID,to:CP.to,fc:S.city,tc:CP.city,item:CP.sel,g:S.gender,ts:TS(),rep:null,req:!!(CP.req&&CP.req.real)});
+  b.set(db.collection('pulses').doc(),{a:S.city,b:CP.city,ts:TS()});
+  try{await b.commit()}catch(e){}
+  if(CP.req&&CP.req.real)db.collection('requests').doc(CP.req.uid).update({count:firebase.firestore.FieldValue.increment(1)}).catch(()=>{});
+  day.set({n:firebase.firestore.FieldValue.increment(1)},{merge:true}).catch(()=>{})}
+
+/* city panel */
+function openCity(id){const c=CITY[id],rs=[...RREQ,...REQS].filter(r=>r.city===id),p=$('cityPanel');p.hidden=false;
+  p.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2>${where(c)}</h2></div><button class="btn ghost" data-x>${t('close')}</button></div>
+  <h3 style="margin:14px 0 4px;font-size:17px">${t('reqsHere')}</h3>${rs.length?rs.map(r=>{const k=CATS.find(x=>x[0]===r.cat);return `<div class="reqline"><div>${r.real?`${r.g==='f'?t('aSis'):t('aBro')} ${nm(c)} ${t('reqFor')} <b>${k[L()==='ar'?1:2]}</b>`:`${t('ummahReq')} <b>${k[L()==='ar'?1:2]}</b> ${t('inC')} ${nm(c)}`}<div class="src">${fmt(r.count)} ${t('prayedFor')}</div></div><button class="btn gold" data-r="${r.id}">${t('prayed')}</button></div>`}).join(''):`<p class="en">${t('noReqHere')}</p>`}
+  <div class="row" style="margin-top:12px"><button class="btn" data-p="${id}">${t('prayForHere')}</button></div></div>`;
+  p.scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('cityPanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-x'))$('cityPanel').hidden=true;if(b.dataset.p){const city=b.dataset.p;findUser(city).then(u=>compose(u?{city,to:u.uid,g:u.g}:{city}))}if(b.dataset.r){const r=[...RREQ,...REQS].find(x=>x.id===b.dataset.r);if(r)compose(r.real?{city:r.city,req:r,to:r.uid,g:r.g}:{city:r.city,req:r})}});
+
+/* composer */
+let CP={};
+function pickRandom(){const open=REQS.filter(r=>r.count<15&&r.city!==S.city);if(open.length&&Math.random()<.7){const r=open.sort((a,b)=>a.count-b.count)[0];return{city:r.city,req:r}}
+  const w=CITIES.filter(c=>c.id!==S.city);let tot=w.reduce((s,c)=>s+c.n,0),x=Math.random()*tot;for(const c of w){x-=c.n;if(x<=0)return{city:c.id,person:c.id+'-'+Math.floor(Math.random()*c.n)}}return{city:w[0].id}}
+function compose(tg){if(!S.city)return onboard();CP={type:'all',sel:tg.req?CATS.find(k=>k[0]===tg.req.cat)[3]:null,...tg,g:tg.g||(S.same?S.gender:rnd(['m','f']))};drawSheet();open()}
+function drawSheet(){const c=CITY[CP.city];const list=ITEMS.filter(i=>CP.type==='all'||i.t===CP.type);
+  $('sheet').innerHTML=`<div class="en">${t('to')}</div><h2>${CP.req?(CP.req.real?whoIn(c,CP.req.g)+' — '+CATS.find(k=>k[0]===CP.req.cat)[L()==='ar'?1:2]:t('ummahReq')+' «'+CATS.find(k=>k[0]===CP.req.cat)[L()==='ar'?1:2]+'» '+t('inC')+' '+nm(c)):whoIn(c,CP.g)}</h2>${S.same?`<div class="src">${t('sameOn')}</div>`:''}
+  <div class="chips">${['all','ayah','dua','dhikr','greet'].map(k=>`<button class="chip${CP.type===k?' on':''}" data-ty="${k}">${t(k)}</button>`).join('')}</div>
+  <div class="items">${list.map(i=>`<button class="item${CP.sel===i.id?' on':''}" data-i="${i.id}"><div class="q">${i.ar}</div>${L()==='en'?`<div class="en">${i.en}</div>`:''}<div class="src">${i.s[L()==='ar'?0:1]}</div></button>`).join('')}</div>
+  <div class="row" style="position:sticky;bottom:-24px;background:var(--bg);padding:10px 0"><button class="btn big" id="sendBtn" ${CP.sel?'':'disabled'}>${t('send')}</button><button class="btn ghost" data-cl>${t('cancel')}</button></div>`;
+  if(CP.sel){const el=$('sheet').querySelector('.item.on');el&&el.scrollIntoView({block:'nearest'})}}
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ty){CP.type=b.dataset.ty;drawSheet()}else if(b.dataset.i){CP.sel=b.dataset.i;drawSheet()}else if(b.id==='sendBtn')doSend();else if(b.hasAttribute('data-cl'))close();else if(b.dataset.act)sheetAct(b)});
+function doSend(){const d=today(),mine=S.sent.filter(s=>s.d===d);if(mine.length>=50){toast(t('limit'));return}
+  const key=CP.to||(CP.req?CP.req.id:CP.person||null);if(key&&mine.some(s=>s.k===key)){toast(t('same'));return}
+  S.sent.push({d,c:CP.city,cc:CITY[CP.city].cc,i:CP.sel,k:key,ts:Date.now()});if(CP.req)CP.req.count++;save();sendLive();close();
+  location.hash='#map';setTimeout(()=>arc(S.city,CP.city,true),150);tickStats();
+  const to=CP.city,isReq=!!CP.req||!!CP.to;toast(`${t('angelL')}<b>«${t('angel')}»</b>${t('sentTo')} ${where(CITY[to])}`);
+  if(!isReq&&Math.random()<.6)setTimeout(()=>{arc(to,S.city);toast(`${t('botFrom')} ${where(CITY[to])} ${t('botReplied')}<b>«${rnd(t('replies').slice(0,3))}»</b><span style="font-size:13px;opacity:.75">${t('botTag')}</span>`)},6500)}
+
+/* overlay */
+const ov=$('ov');function open(){ov.classList.add('open')}function close(){ov.classList.remove('open')}
+ov.addEventListener('click',e=>{if(e.target===ov&&S.city)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.city)close()});
+let tt;function toast(h){const el=$('toast');el.innerHTML=h;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),4200)}
+
+/* onboarding */
+function cityOpts(){return CITIES.slice().sort((a,b)=>cn(a.cc).localeCompare(cn(b.cc))).map(c=>`<option value="${c.id}"${(S.city||'cai')===c.id?' selected':''}>${where(c)}</option>`).join('')}
+function onboard(){$('sheet').innerHTML=`<h2>${t('welcome')}</h2><p class="en">${t('welcomeD')}</p>
+  <div class="chips"><button class="chip${L()==='ar'?' on':''}" data-act="la" data-l="ar">العربية</button><button class="chip${L()==='en'?' on':''}" data-act="la" data-l="en">English</button></div>
+  <label class="f" for="obCity">${t('pCity')}</label><select id="obCity">${cityOpts()}</select>
+  <label class="f" for="obG">${t('pGender')}</label><select id="obG"><option value="m">${t('male')}</option><option value="f"${S.gender==='f'?' selected':''}>${t('female')}</option></select>
+  <div class="row" style="margin-top:18px"><button class="btn big" data-act="go">${t('start')}</button></div>`;open()}
+function sheetAct(b){const a=b.dataset.act;if(a==='la'){S.city=$('obCity').value;S.gender=$('obG').value;setLang(b.dataset.l);S.city=null;onboard()}
+  if(a==='go'){S.city=$('obCity').value;S.gender=$('obG').value;save();syncUser();close();drawMap();renderAll();
+    if(!S.recv.length){[0,1].forEach(()=>incoming())}focusCity(S.city)}
+  if(a==='wipe'){(async()=>{if(LIVE){try{await db.collection('requests').doc(UID).delete()}catch(e){}try{await db.collection('users').doc(UID).delete()}catch(e){}try{await firebase.auth().currentUser.delete()}catch(e){}}try{localStorage.removeItem('wbm1')}catch(e){}location.hash='#map';location.reload()})()}}
+
+/* inbox */
+function allRecv(){return[...RRECV,...S.recv].sort((a,b)=>b.ts-a.ts)}
+function badge(){const n=allRecv().filter(r=>r.rep==null).length;const b=$('inBadge');b.hidden=!n;b.textContent=fmt(n)}
+function renderInbox(){const el=$('inList'),R=allRecv();if(!R.length){el.innerHTML=`<p class="empty">${t('noIn')}</p>`;return}
+  el.innerHTML=R.map(r=>{const i=IT[r.item],c=CITY[r.from];return `<div class="card"><div class="src">${r.real?`${whoIn(c,r.g)} ${t('fromL')}`:`${t('botFrom')} ${where(c)} ${t('fromL')}<span class="tagb">${t('botTag')}</span>`}</div><div class="q">${i.ar}</div>${L()==='en'?`<div class="en">${i.en}</div>`:''}<div class="src">${i.s[L()==='ar'?0:1]}</div>
+  ${r.rep!=null?`<p class="en">${t('replied')} «${t('replies')[r.rep]}»</p>`:`<div class="chips">${t('replies').map((x,k)=>`<button class="chip" data-rp="${r.id}" data-k="${k}">${x}</button>`).join('')}</div>`}
+  <button class="btn ghost" data-back="${r.from}" data-u="${r.real?r.uid:''}" data-g="${r.g}">${t('backDua')}</button></div>`}).join('')}
+$('inList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rp){const r=allRecv().find(x=>String(x.id)===b.dataset.rp);if(!r)return;r.rep=+b.dataset.k;if(r.real){db.collection('duas').doc(r.id).update({rep:r.rep}).catch(()=>{})}else save();badge();renderInbox()}if(b.dataset.back)compose(b.dataset.u?{city:b.dataset.back,to:b.dataset.u,g:b.dataset.g}:{city:b.dataset.back,person:'back-'+b.dataset.back})});
+
+/* request */
+function renderReq(){const el=$('rqBox');const r=S.req;
+  if(r&&!r.done){const k=CATS.find(x=>x[0]===r.cat),left=Math.max(0,7-Math.floor((Date.now()-r.ts)/864e5));
+    el.innerHTML=`<div class="card"><div class="en">${t('active')}</div><h2>${k[L()==='ar'?1:2]}</h2><div class="tiles" style="margin:12px 0"><div class="tile"><b>${fmt(r.count)}</b><span>${r.real?t('prayedYou'):t('botPrayed')}</span></div>${r.real?'':`<div class="tile"><b>${fmt(r.cs||1)}</b><span>${t('countriesW')}</span></div>`}<div class="tile"><b>${fmt(left)}</b><span>${t('daysLeft')}</span></div></div>
+    <div class="q">${IT[k[3]].ar}</div>${L()==='en'?`<div class="en">${IT[k[3]].en}</div>`:''}
+    <div class="row" style="margin-top:14px"><button class="btn gold" data-q="ans">${t('answered')}</button><button class="btn ghost" data-q="del">${t('cancelReq')}</button></div></div>`;return}
+  el.innerHTML=(r&&r.done?`<div class="banner"><p>${t('ansDone')} (${fmt(r.count)})</p></div>`:'')+`<div class="card"><h2>${t('pick')}</h2><div class="chips">${CATS.map(k=>`<button class="chip${CP.rc===k[0]?' on':''}" data-c="${k[0]}">${k[L()==='ar'?1:2]}</button>`).join('')}</div><p class="src">${t('reqNote')}</p><button class="btn gold big" data-q="post" ${CP.rc?'':'disabled'}>${t('post')}</button></div>`}
+$('rqBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!S.city)return onboard();
+  if(b.dataset.c){CP.rc=b.dataset.c;renderReq()}
+  if(b.dataset.q==='post'){const cat=CP.rc;CP.rc=null;if(LIVE){(async()=>{const ref=db.collection('requests').doc(UID);try{await ref.delete()}catch(e){}try{await ref.set({cat,city:S.city,g:S.gender,ts:TS(),count:0,done:false})}catch(e){toast(t('netErr'))}})()}else{S.req={cat,ts:Date.now(),count:0,cs:1};save();drawMap();renderReq()}}
+  if(b.dataset.q==='ans'){S.req.done=true;if(S.req.real)db.collection('requests').doc(UID).update({done:true}).catch(()=>{});save();drawMap();renderReq();toast(`<b>الحمد لله</b>${t('ansDone')}`)}
+  if(b.dataset.q==='del'){if(S.req&&S.req.real)db.collection('requests').doc(UID).delete().catch(()=>{});S.req=null;save();drawMap();renderReq()}});
+
+/* khatma */
+function kh(){if(LIVE&&KR!=null){const st=Date.now()-3*864e5,a=Array.from({length:30},(_,i)=>{const j=KJ[i];return !j?0:j.s===2?2:ms(j.ts)<st?0:1});const m=Object.keys(KJ).find(n=>KJ[n].uid===UID&&KJ[n].s===1);S.juz=m!=null?+m:null;return a}
+  if(!S.kh){S.kh=Array.from({length:30},()=>Math.random()<.55?(Math.random()<.5?2:1):0);S.juz=null;save()}return S.kh}
+function renderKh(){const k=kh(),done=k.filter(x=>x===2).length;const el=$('khBox');
+  if(done===30){el.innerHTML=`<div class="banner"><p>${t('khDone')}</p><button class="btn" data-k="new">${t('newKh')}</button></div>`;return}
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>${fmt(done)} ${t('progress')}</b>${S.juz!=null?`<span>${t('yourJuz')}: <b>${fmt(S.juz+1)}</b></span>`:''}</div><div class="bar" style="margin:10px 0"><i style="width:${done/30*100}%"></i></div>
+  <p class="src">${t('tapJuz')}</p><div class="juz">${k.map((v,i)=>`<button class="${v===2?'done':v===1?'taken':''}${S.juz===i?' mine':''}" data-j="${i}" ${v&&S.juz!==i?'disabled':''} aria-label="juz ${i+1}">${fmt(i+1)}</button>`).join('')}</div>
+  ${S.juz!=null&&k[S.juz]===1?`<button class="btn" data-k="read">${t('read')}</button>`:''}</div>`}
+$('khBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=kh();
+  if(LIVE&&KR!=null){const col=db.collection('khatma').doc(String(KR)).collection('juz');
+    if(b.dataset.j!=null&&!k[+b.dataset.j]&&S.juz==null){const n=String(+b.dataset.j),data={uid:UID,s:1,ts:TS()};(KJ[n]?col.doc(n).update(data):col.doc(n).set(data)).catch(()=>toast(t('netErr')))}
+    if(b.dataset.k==='read'&&S.juz!=null)col.doc(String(S.juz)).update({s:2}).catch(()=>{});
+    if(b.dataset.k==='new')db.doc('meta/khatma').update({round:KR+1}).catch(()=>{});return}
+  if(b.dataset.j!=null&&!k[+b.dataset.j]&&(S.juz==null||k[S.juz]===2)){S.juz=+b.dataset.j;k[S.juz]=1}
+  if(b.dataset.k==='read'&&S.juz!=null){k[S.juz]=2}
+  if(b.dataset.k==='new'){S.kh=null;S.juz=null}save();renderKh()});
+setInterval(()=>{if(!S.kh||(LIVE&&KR!=null))return;const i=S.kh.findIndex((v,j)=>v===1&&j!==S.juz);if(i>-1&&Math.random()<.4){S.kh[i]=2}else{const f=S.kh.findIndex((v,j)=>v===0&&j!==S.juz);if(f>-1&&Math.random()<.3)S.kh[f]=1}save();if(view==='khatma')renderKh()},9000);
+
+/* impact */
+function renderImpact(){const sent=S.sent.length,cs=new Set(S.sent.map(s=>s.cc)).size,rec=S.recv.length,forMe=S.req?S.req.count:0;
+  $('tiles').innerHTML=[[sent,'tSent'],[cs,'tCountries'],[sent,'tAngel'],[rec,'tRecv'],[forMe,'tFor']].map(([n,k])=>`<div class="tile"><b>${fmt(n)}</b><span>${t(k)}</span></div>`).join('');
+  $('shareCard').innerHTML=`<div>${t('shareL1')}</div><div class="n">${fmt(sent)}</div><div>${t('shareL2')} ${fmt(cs)} ${t('shareL3')}</div><div class="h">«ما من عبدٍ مسلمٍ يدعو لأخيه بظهر الغيب إلا قال المَلَك: ولك بمثل»</div><div style="margin-top:10px;opacity:.8">${t('shareH')}</div>`}
+$('copyBtn').addEventListener('click',async()=>{const txt=`${t('shareL1')} ${S.sent.length} ${t('shareL2')} ${new Set(S.sent.map(s=>s.cc)).size} ${t('shareL3')} — ${t('shareH')}`;try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(txt)}});
+
+/* prefs */
+function renderPrefs(){$('pCity').innerHTML=cityOpts();$('pGender').value=S.gender;$('pHideC').checked=S.hide;$('pSameC').checked=S.same}
+$('pCity').onchange=e=>{S.city=e.target.value;save();syncUser();drawMap()};$('pGender').onchange=e=>{S.gender=e.target.value;save();syncUser()};
+$('pHideC').onchange=e=>{S.hide=e.target.checked;save();syncUser();drawMap()};$('pSameC').onchange=e=>{S.same=e.target.checked;save();syncUser()};
+$('wipe').onclick=()=>{$('sheet').innerHTML=`<h2>${t('wipeQ')}</h2><div class="row" style="margin-top:14px"><button class="btn gold" data-act="wipe">${t('yes')}</button><button class="btn ghost" data-cl>${t('cancel')}</button></div>`;open()};
+
+/* banners: seasons */
+function season(){let m,d;try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric',timeZone:'Africa/Cairo'}).formatToParts(new Date());m=+p.find(x=>x.type==='month').value;d=+p.find(x=>x.type==='day').value}catch(e){}
+  if(m===12&&d===9)return'arafah';if(m===9&&d>=21)return'last10';if(m===9)return'ramadan';if(m===12&&d<=10)return'dhul';if(new Date().getDay()===5)return'friday';return null}
+function renderBanners(){const s=season();let h='';if(s)h+=`<div class="banner"><p>${t(s)}</p><button class="btn" data-b="rand">${t('prayNow')}</button></div>`;
+$('banners').innerHTML=h}
+$('banners').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b==='rand')pickAny().then(compose)});
+
+/* routing + lang */
+let view='map';
+function route(){const h=location.hash.slice(1);view=['map','inbox','request','khatma','impact','prefs'].includes(h)?h:'map';
+  document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==view);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  $('mapBand').hidden=view!=='map';if(view==='map')drawMap();render(view);if(view!=='map')window.scrollTo(0,0)}
+function render(v){({map:renderBanners,inbox:renderInbox,request:renderReq,khatma:renderKh,impact:renderImpact,prefs:renderPrefs})[v]()}
+function setLang(l){S.lang=l;save();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';document.title=t('name');
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));$('langBtn').textContent=l==='ar'?'English':'العربية';drawMap();tickStats();badge();render(view);$('cityPanel').hidden=true}
+function renderAll(){setLang(S.lang)}
+$('langBtn').onclick=()=>setLang(L()==='ar'?'en':'ar');
+$('randBtn').onclick=async()=>{if(!S.city)return onboard();compose(await pickAny())};
+$('reqBtn').onclick=()=>{location.hash='#request'};
+window.addEventListener('hashchange',route);
+
+if(S.city&&!CITY[S.city])S.city=null;S.recv=S.recv.filter(r=>CITY[r.from]);
+seedReqs();setup();route();renderAll();focusCity(S.city);
+if(!S.city)onboard();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>

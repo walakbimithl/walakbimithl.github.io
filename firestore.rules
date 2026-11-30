@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function authed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function d() { return request.resource.data; }
+    function okItem(i) { return i is string && i.matches('^[adzg][0-9]{1,2}$'); }
+    function okCity(c) { return c is string && c.size() <= 12 && c.matches('^[a-z]+$'); }
+    function changed(keys) { return d().diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /users/{uid} {
+      allow read: if authed();
+      allow create, update: if authed() && me() == uid
+        && d().keys().hasOnly(['city','g','same','hide','r','ts'])
+        && okCity(d().city) && d().g in ['m','f']
+        && d().same is bool && d().hide is bool && d().r is number;
+      allow delete: if authed() && me() == uid;
+    }
+
+    match /duas/{id} {
+      allow read: if authed() && (resource.data.to == me() || resource.data.from == me());
+      allow create: if authed()
+        && d().keys().hasOnly(['from','to','fc','tc','item','g','ts','rep','req'])
+        && d().from == me() && d().to is string && d().to != me()
+        && okItem(d().item) && okCity(d().fc) && okCity(d().tc)
+        && d().g in ['m','f'] && d().rep == null && d().req is bool
+        && d().ts == request.time;
+      allow update: if authed() && resource.data.to == me() && resource.data.rep == null
+        && changed(['rep']) && d().rep in [0,1,2,3];
+    }
+
+    match /requests/{uid} {
+      allow read: if authed();
+      allow create: if authed() && me() == uid
+        && d().keys().hasOnly(['cat','city','g','ts','count','done'])
+        && d().cat in ['heal','rizq','study','worry','marriage','kids','guide','mercy']
+        && okCity(d().city) && d().g in ['m','f']
+        && d().ts == request.time && d().count == 0 && d().done == false;
+      allow update: if authed() && (
+        (me() == uid && changed(['done']) && d().done == true)
+        || (me() != uid && changed(['count']) && d().count == resource.data.count + 1));
+      allow delete: if authed() && me() == uid;
+    }
+
+    match /pulses/{id} {
+      allow read: if authed();
+      allow create: if authed() && d().keys().hasOnly(['a','b','ts'])
+        && okCity(d().a) && okCity(d().b) && d().ts == request.time;
+    }
+
+    match /stats/{day} {
+      allow read: if authed();
+      allow create: if authed() && day.matches('^[0-9]{8}$') && d().keys().hasOnly(['n']) && d().n == 1;
+      allow update: if authed() && d().keys().hasOnly(['n']) && d().n == resource.data.n + 1;
+    }
+
+    match /meta/khatma {
+      allow read: if authed();
+      allow create: if authed() && d().keys().hasOnly(['round']) && d().round == 1;
+      allow update: if authed() && d().keys().hasOnly(['round']) && d().round == resource.data.round + 1;
+    }
+
+    match /khatma/{round}/juz/{n} {
+      allow read: if authed();
+      allow create: if authed() && n.matches('^([0-9]|[12][0-9])$')
+        && d().keys().hasOnly(['uid','s','ts']) && d().uid == me() && d().s == 1 && d().ts == request.time;
+      allow update: if authed() && (
+        (resource.data.uid == me() && changed(['s']) && d().s == 2)
+        || (resource.data.s == 1 && resource.data.ts < request.time - duration.value(3, 'd')
+            && d().uid == me() && d().s == 1 && d().ts == request.time));
+    }
+  }
+}
