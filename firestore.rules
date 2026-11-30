@@ -29,17 +29,21 @@ service cloud.firestore {
         && changed(['rep']) && d().rep in [0,1,2,3];
     }
 
-    match /requests/{uid} {
+    function okCat(c) { return c in ['heal','rizq','study','worry','marriage','kids','guide','mercy','debt','work','sad','patience','parents','repent','safe','travel','home','habit','peace','quran']; }
+    function owner(rid) { return resource.data.get('uid', rid) == me(); }
+
+    // Each user can have several requests. Doc id = "<uid>_<time>"; old single-request docs used the uid itself.
+    match /requests/{rid} {
       allow read: if authed();
-      allow create: if authed() && me() == uid
-        && d().keys().hasOnly(['cat','city','g','ts','count','done'])
-        && d().cat in ['heal','rizq','study','worry','marriage','kids','guide','mercy']
-        && okCity(d().city) && d().g in ['m','f']
+      allow create: if authed() && d().uid == me() && rid.matches(me() + '_[0-9]{10,16}')
+        && d().keys().hasOnly(['uid','cat','city','g','ts','count','done'])
+        && okCat(d().cat) && okCity(d().city) && d().g in ['m','f']
         && d().ts == request.time && d().count == 0 && d().done == false;
       allow update: if authed() && (
-        (me() == uid && changed(['done']) && d().done == true)
-        || (me() != uid && changed(['count']) && d().count == resource.data.count + 1));
-      allow delete: if authed() && me() == uid;
+        (owner(rid) && changed(['done']) && d().done == true)
+        || (owner(rid) && changed(['cat']) && okCat(d().cat))
+        || (!owner(rid) && changed(['count']) && d().count == resource.data.count + 1));
+      allow delete: if authed() && owner(rid);
     }
 
     match /pulses/{id} {
