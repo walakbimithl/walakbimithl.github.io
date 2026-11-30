@@ -46,6 +46,22 @@ service cloud.firestore {
       allow delete: if authed() && owner(rid);
     }
 
+    function okRel(r) { return r in ['father','mother','gfather','gmother','brother','sister','husband','wife','son','daughter','friend','friendf','relm','relf']; }
+
+    // Duas for the deceased: relation from fixed choices + first name only (letters, 2-15).
+    match /mercy/{rid} {
+      allow read: if authed();
+      allow create: if authed() && d().uid == me() && rid.matches(me() + '_[0-9]{10,16}')
+        && d().keys().hasOnly(['uid','rel','name','city','g','ts','count','done'])
+        && okRel(d().rel) && d().name is string && d().name.matches('^[\\p{Arabic}A-Za-z]{2,15}$')
+        && okCity(d().city) && d().g in ['m','f']
+        && d().ts == request.time && d().count == 0 && d().done == false;
+      allow update: if authed() && (
+        (resource.data.uid == me() && changed(['done']) && d().done == true)
+        || (resource.data.uid != me() && changed(['count']) && d().count == resource.data.count + 1));
+      allow delete: if authed() && resource.data.uid == me();
+    }
+
     match /pulses/{id} {
       allow read: if authed();
       allow create: if authed() && d().keys().hasOnly(['a','b','ts'])
